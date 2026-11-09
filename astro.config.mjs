@@ -11,12 +11,6 @@ export default defineConfig({
   adapter: node({
     mode: "standalone",
   }),
-  redirects: {
-    "/contact": {
-      status: 302,
-      destination: "/tba",
-    },
-  },
   server: {
     allowedHosts: ["schmidalex.de", "alexschmid.dev", ".apps.schmd.dev"],
   },
