@@ -2,7 +2,7 @@
 title: "Klausuraufsicht v2"
 summary: "Eine Vollbildanzeige für den Prüfungsraum mit Uhrzeit, Zeitleiste und Abgabefristen."
 date: "2026-07-21"
-tags: ["TanStack Start", "React", "TypeScript"]
+tags: ["TanStack Start", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "Vite", "Motion", "Three.js"]
 draft: false
 ---
 

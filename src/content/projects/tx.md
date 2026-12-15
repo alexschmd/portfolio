@@ -2,7 +2,7 @@
 title: "tx"
 summary: "Interviews und Meetings transkribieren, ohne dass die Aufnahme das eigene Gerät verlässt."
 date: "2026-12-14"
-tags: ["React", "TypeScript", "ONNX Runtime Web", "WebAssembly"]
+tags: ["React", "TypeScript", "TanStack Router", "Tailwind CSS", "Vite", "ONNX Runtime Web", "WebAssembly"]
 liveUrl: "https://tx.schmidalex.de"
 draft: false
 ---
@@ -15,4 +15,4 @@ Im Editor kann ich den Personen Namen geben, Zuordnungen korrigieren und den Tex
 
 ## Wie die Aufnahme auf dem Gerät bleibt
 
-Beim ersten Start lädt der Browser die Modelle für Sprach- und Stimmenerkennung herunter. Die Verarbeitung läuft mit WebAssembly in einem Web Worker. Fertige Abschnitte speichert tx in IndexedDB, damit die Transkription nach einem Neustart an derselben Stelle weitergehen kann.
+Beim ersten Start lädt der Browser die Modelle für Sprach- und Stimmenerkennung herunter. ONNX Runtime Web führt die Modelle aus. Die Verarbeitung läuft mit WebAssembly in einem Web Worker. Fertige Abschnitte speichert tx in IndexedDB, damit die Transkription nach einem Neustart an derselben Stelle weitergehen kann.

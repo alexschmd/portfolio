@@ -2,7 +2,7 @@
 title: "Pubquiz App"
 summary: "Punkte in der Regie vergeben und auf dem Beamer live mitverfolgen, wie sich die Rangliste verschiebt."
 date: "2026-11-21"
-tags: ["TanStack Start", "React", "Vite", "Motion"]
+tags: ["TanStack Start", "React", "TypeScript", "Vite", "CSS", "Motion"]
 liveUrl: "https://pubquiz.schmidalex.de"
 repoUrl: "https://github.com/alexschmd/pubquiz"
 draft: false

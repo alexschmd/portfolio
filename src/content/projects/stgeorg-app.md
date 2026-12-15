@@ -2,7 +2,7 @@
 title: "St. Georg App"
 summary: "Ein gemeinsames Portal für die Jugendarbeit in St. Georg, vom Gruppenstundenbudget bis zum Dienstplan."
 date: "2025-11-16"
-tags: ["TanStack Start", "Drizzle ORM", "Better Auth", "Turborepo", "shadcn", "zod", "Tailwind CSS"]
+tags: ["TanStack Start", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "Better Auth", "Drizzle ORM", "PostgreSQL", "Zod", "Bun", "Turborepo"]
 liveUrl: "https://v1.stgeorg.app"
 repoUrl: "https://github.com/alexschmd/stgeorg-app"
 draft: false
