@@ -2,7 +2,7 @@
 title: "Portfolio"
 summary: "Mein erstes Portfolio mit allem was zu mir gehört."
 date: "2026-01-19"
-tags: ["astro", "tailwind"]
+tags: ["Astro", "TypeScript", "Tailwind CSS", "Node.js"]
 liveUrl: "https://schmidalex.de"
 repoUrl: "https://github.com/alexschmd/portfolio"
 draft: false
