@@ -1,8 +1,8 @@
 ---
 title: "Routenoptimierung"
-summary: "Für das Liefern des ansässigen Tannebaumverkaufs eine App, welche eine optimierte Route für alle Stopps erstellt."
+summary: "Eine App, die die Reihenfolge der Lieferstopps für den örtlichen Tannenbaumverkauf plant."
 date: "2025-10-28"
-tags: ["TanStack Start", "Prisma", "shadcn", "zod", "tailwind"]
+tags: ["TanStack Start", "Prisma", "shadcn", "zod", "Tailwind CSS"]
 liveUrl: "https://stgeorg.app"
 repoUrl: "https://github.com/alexschmd/tannenbaumverkauf-route"
 draft: false
@@ -10,4 +10,4 @@ draft: false
 
 ## Überblick
 
-Kurze Beschreibung des Projekts.
+Beim Tannenbaumverkauf liefern wir die Bäume auch nach Hause. Wenn viele Adressen zusammenkommen, stellt sich die Frage, in welcher Reihenfolge wir sie am besten anfahren. Dafür habe ich eine App gebaut, die aus den einzelnen Stopps eine optimierte Route berechnet.

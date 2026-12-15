@@ -1,8 +1,8 @@
 ---
 title: "Rätselschlösser"
-summary: "Eine Seite auf welcher man Rätselschlösser erstellen kann, welche für Escape Rooms oder ähnliches verwendet werden kann."
+summary: "Digitale Zahlenschlösser für Escape Rooms und Rätselspiele."
 date: "2025-02-18"
-tags: ["Next.js", "shadcn", "zod", "tailwind"]
+tags: ["Next.js", "shadcn", "zod", "Tailwind CSS"]
 liveUrl: "https://schloss.schmidalex.de"
 repoUrl: "https://github.com/alexschmd/fahrradschloss"
 draft: false
@@ -10,4 +10,4 @@ draft: false
 
 ## Überblick
 
-Kurze Beschreibung des Projekts.
+Für einen Escape Room wollte ich ein Zahlenschloss einsetzen, ohne dafür ein echtes Schloss zu brauchen. Auf der Seite lassen sich digitale Schlösser erstellen, an denen die Spielenden ihre Lösung ausprobieren können.

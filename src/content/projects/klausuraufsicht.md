@@ -1,13 +1,23 @@
 ---
-title: "Klausuraufsicht"
-summary: "Ein Countdown für Klausuraufsichten mit Steppern"
-date: "2025-06-15"
-tags: ["Next.js", "Tailwind"]
-liveUrl: "https://klausuraufsicht.schmidalex.de"
-repoUrl: "https://gitlab.com/alexschmd/klausuraufsicht"
+title: "Klausuraufsicht v2"
+summary: "Eine Vollbildanzeige für den Prüfungsraum mit Uhrzeit, Zeitleiste und Abgabefristen."
+date: "2026-07-21"
+tags: ["TanStack Start", "React", "TypeScript"]
 draft: false
 ---
 
-## Überblick
+## Wann muss ich welchen Teil abgeben?
 
-Kurze Beschreibung des Projekts.
+Diese Frage soll ein Blick nach vorne beantworten. In der ersten Version habe ich einen Countdown mit einer Schrittanzeige kombiniert. In Version 2 sieht der ganze Raum auf einen Blick, wann jeder Teil endet.
+
+Die Aufsicht trägt vor der Prüfung die Abschnitte und ihre Dauer ein. Beim Start berechnet die App daraus alle Abgabezeiten.
+
+Auf dem großen Bildschirm zeigt eine Zeitleiste, wie viel Zeit die einzelnen Teile im Verhältnis zur gesamten Prüfung einnehmen. Für die Uhr lässt sich zwischen einer Digitalanzeige und einer animierten Fallblattuhr wählen.
+
+## Wenn der Browser neu startet
+
+Die Konfiguration und der Stand der laufenden Prüfung bleiben im Browser gespeichert. So lässt sich die Anzeige nach einem Neustart ohne Anmeldung wiederherstellen.
+
+## Erste Version
+
+[Quellcode auf GitLab](https://gitlab.com/alexschmd/klausuraufsicht)
