@@ -12,6 +12,7 @@ interface Props {
   imageSrc?: string | null;
   imageAlt?: string;
   variant?: "full" | "compact";
+  rail?: boolean;
 }
 
 const monthYearFormatter = new Intl.DateTimeFormat("de-DE", {
@@ -30,6 +31,7 @@ const {
   imageSrc = null,
   imageAlt = "",
   variant = "full",
+  rail = true,
 } = Astro.props as Props;
 
 function toDate(value: string | Date, fieldName: string): Date {
@@ -87,8 +89,9 @@ const endDate = end ? toDate(end, "end") : null;
 const now = new Date();
 const durationMonths = diffInMonths(startDate, endDate ?? now);
 
-const rangeLabel = `${formatMonthYear(startDate)} – ${endDate ? formatMonthYear(endDate) : "Heute"}`;
-const durationLabel = formatDuration(durationMonths);
+const singleMonth = endDate && formatMonthYear(startDate) === formatMonthYear(endDate);
+const rangeLabel = singleMonth ? formatMonthYear(startDate) : `${formatMonthYear(startDate)} – ${endDate ? formatMonthYear(endDate) : "Heute"}`;
+const durationLabel = singleMonth ? "1 Monat" : formatDuration(durationMonths);
 const isCompact = variant === "compact";
 const companyName = company.trim();
 const logoAlt = imageAlt.trim();
@@ -102,14 +105,20 @@ const fallbackText = companyName
 ---
 
 <div class={`relative pl-8 ${isCompact ? "py-2" : "py-3"}`}>
-  <span
-    aria-hidden="true"
-    class="absolute bottom-0 left-2.5 top-0 w-px -translate-x-1/2 bg-accent/50"
-  ></span>
-  <span
-    aria-hidden="true"
-    class="absolute left-2.5 top-4 h-3.5 w-3.5 -translate-x-1/2 rounded-full border border-white/25 bg-void"
-  ></span>
+  {
+    rail && (
+      <>
+        <span
+          aria-hidden="true"
+          class="absolute bottom-0 left-2.5 top-0 w-px -translate-x-1/2 bg-accent/50"
+        />
+        <span
+          aria-hidden="true"
+          class="absolute left-2.5 top-4 h-3.5 w-3.5 -translate-x-1/2 rounded-full border border-white/25 bg-void"
+        />
+      </>
+    )
+  }
 
   <div class="min-w-0">
     <p class="sr-only">{rangeLabel}, {durationLabel}</p>
@@ -132,14 +141,14 @@ const fallbackText = companyName
         >
           {
             Logo ? (
-              <div class="flex h-full w-full items-center justify-center [&>svg]:h-auto [&>svg]:max-h-full [&>svg]:w-full">
+              <div class="flex h-full w-full items-center justify-center [&>svg]:h-auto [&>svg]:max-h-full [&>svg]:w-full [&>svg.lucide]:w-6 [&>svg.lucide]:text-accent">
                 <Logo />
               </div>
             ) : imageSrc ? (
               <img
                 src={imageSrc}
                 alt={logoAlt}
-                class="h-full w-full object-cover"
+                class="h-full w-full bg-white object-contain p-1"
                 loading="lazy"
                 decoding="async"
               />

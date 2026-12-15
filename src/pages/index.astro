@@ -2,8 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import IndexLinkItem from "@/components/IndexLinkItem.astro";
 import ProjectListItem from "@/components/ProjectListItem.astro";
-import CurrentJobCard from "@/components/CurrentJobCard.astro";
-import ItNrwLogo from "@/assets/it-nrw.svg.astro";
+import CareerSlider from "@/components/CareerSlider.astro";
+import { careerStops } from "@/lib/careerStops";
 import { getLatestProjects } from "@/lib/projects";
 
 const siteTitle = "Alexander Schmid";
@@ -36,14 +36,7 @@ const latestProjects = await getLatestProjects(3);
         style="animation-delay: 0.1s;"
       >
         <div class="mt-4 w-full">
-          <CurrentJobCard
-            Logo={ItNrwLogo}
-            company="Information und Technik Nordrhein-Westfalen (IT.NRW)"
-            companyUrl="https://www.it.nrw/"
-            title="Informatik Oberinspektoranwärter"
-            start="2023-09"
-            description="Als Teil des SAP-CC in Düsseldorf entwickle ich SAP Anwendungen mit SAP UI5 und ABAP, um Nordrhein-Westfalen einen Schritt näher an die Digitalisierung zu bringen."
-          />
+          <CareerSlider stops={careerStops} />
         </div>
       </IndexLinkItem>
     </section>
