@@ -58,11 +58,16 @@ const baseClass =
                 href={project.data.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Live"
-                class="p-2 transition-colors hover:border-accent/30 hover:text-accent"
+                class="group/link relative p-2 transition-colors hover:border-accent/30 hover:text-accent"
               >
                 <ExternalLinkIcon size={16} />
                 <span class="sr-only">Live</span>
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute left-1/2 top-full z-10 -translate-x-1/2 translate-y-[0.55rem] whitespace-nowrap rounded-md border border-white/10 bg-void/95 px-2 py-1 text-[11px] leading-none text-text opacity-0 shadow-lg transition-[opacity,transform] duration-200 group-hover/link:-translate-x-1/2 group-hover/link:translate-y-[0.35rem] group-hover/link:opacity-100 group-focus-visible/link:-translate-x-1/2 group-focus-visible/link:translate-y-[0.35rem] group-focus-visible/link:opacity-100"
+                >
+                  Live
+                </span>
               </a>
             )}
             {project.data.repoUrl && (
@@ -70,13 +75,18 @@ const baseClass =
                 href={project.data.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                title="Repository"
-                class="p-2 transition-colors hover:border-accent/30 hover:text-accent"
+                class="group/link relative p-2 transition-colors hover:border-accent/30 hover:text-accent"
               >
                 <span class="block h-4 w-4">
                   <GithubIcon />
                 </span>
                 <span class="sr-only">Repository</span>
+                <span
+                  aria-hidden="true"
+                  class="pointer-events-none absolute left-1/2 top-full z-10 -translate-x-1/2 translate-y-[0.55rem] whitespace-nowrap rounded-md border border-white/10 bg-void/95 px-2 py-1 text-[11px] leading-none text-text opacity-0 shadow-lg transition-[opacity,transform] duration-200 group-hover/link:-translate-x-1/2 group-hover/link:translate-y-[0.35rem] group-hover/link:opacity-100 group-focus-visible/link:-translate-x-1/2 group-focus-visible/link:translate-y-[0.35rem] group-focus-visible/link:opacity-100"
+                >
+                  Repository
+                </span>
               </a>
             )}
           </div>

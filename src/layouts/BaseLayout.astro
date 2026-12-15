@@ -111,7 +111,7 @@ const canonicalUrl = Astro.site
       >
         <div class="container mx-auto px-4">
           <div
-            class="flex w-full items-center justify-center gap-x-6 text-sm tracking-wider"
+            class="flex w-full items-center justify-center gap-x-1 text-sm tracking-wider"
           >
             {
               socialLinks.map((link) => (
@@ -123,7 +123,7 @@ const canonicalUrl = Astro.site
                       ? "noopener noreferrer"
                       : undefined
                   }
-                  class="text-muted transition-colors duration-200 hover:text-text"
+                  class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted transition-colors duration-200 hover:text-text focus-visible:text-text"
                 >
                   {(() => {
                     return (

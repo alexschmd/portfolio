@@ -49,11 +49,16 @@ const { Content } = await render(project);
                     href={project.data.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title="Live"
-                    class="rounded-md p-2 text-muted transition-colors hover:text-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    class="group/link relative rounded-md p-2 text-muted transition-colors hover:text-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
                     <ExternalLinkIcon size={20} />
                     <span class="sr-only">Live</span>
+                    <span
+                      aria-hidden="true"
+                      class="pointer-events-none absolute left-1/2 top-full z-10 -translate-x-1/2 translate-y-[0.55rem] whitespace-nowrap rounded-md border border-white/10 bg-void/95 px-2 py-1 text-[11px] leading-none text-text opacity-0 shadow-lg transition-[opacity,transform] duration-200 group-hover/link:-translate-x-1/2 group-hover/link:translate-y-[0.35rem] group-hover/link:opacity-100 group-focus-visible/link:-translate-x-1/2 group-focus-visible/link:translate-y-[0.35rem] group-focus-visible/link:opacity-100"
+                    >
+                      Live
+                    </span>
                   </a>
                 )}
                 {project.data.repoUrl && (
@@ -61,13 +66,18 @@ const { Content } = await render(project);
                     href={project.data.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    title="Repository"
-                    class="rounded-md p-2 text-muted transition-colors hover:text-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    class="group/link relative rounded-md p-2 text-muted transition-colors hover:text-accent outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                   >
                     <span class="block h-5 w-5">
                       <GithubIcon />
                     </span>
                     <span class="sr-only">Repository</span>
+                    <span
+                      aria-hidden="true"
+                      class="pointer-events-none absolute left-1/2 top-full z-10 -translate-x-1/2 translate-y-[0.55rem] whitespace-nowrap rounded-md border border-white/10 bg-void/95 px-2 py-1 text-[11px] leading-none text-text opacity-0 shadow-lg transition-[opacity,transform] duration-200 group-hover/link:-translate-x-1/2 group-hover/link:translate-y-[0.35rem] group-hover/link:opacity-100 group-focus-visible/link:-translate-x-1/2 group-focus-visible/link:translate-y-[0.35rem] group-focus-visible/link:opacity-100"
+                    >
+                      Repository
+                    </span>
                   </a>
                 )}
               </div>
