@@ -1,20 +1,11 @@
 ---
 import { cn } from "../lib/utils";
+import "@fontsource-variable/inter";
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
-import { ArrowLeftIcon, Mail } from "@lucide/astro";
-import GithubIcon from "@/assets/github.svg.astro";
-import LinkedinIcon from "@/assets/linkedin.svg.astro";
+import { ArrowLeftIcon } from "@lucide/astro";
+import SocialLinks from "@/components/SocialLinks.astro";
 
-const socialLinks = [
-  { href: "mailto:mail@schmidalex.de", label: "Mail", icon: "mail" },
-  { href: "https://github.com/alexschmd", label: "GitHub", icon: "github" },
-  {
-    href: "https://www.linkedin.com/in/alexanderschmd",
-    label: "LinkedIn",
-    icon: "linkedin",
-  },
-];
 
 interface Props {
   title: string;
@@ -75,11 +66,11 @@ const canonicalUrl = Astro.site
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <title>{title}</title>
-    <meta name="theme-color" content="#050505" />
+    <meta name="theme-color" content="#0a0b0c" />
   </head>
   <body
     class={cn(
-      "min-h-full bg-void font-mono text-text selection:bg-accent/20",
+      "min-h-full bg-void font-sans text-text selection:bg-accent/20",
       classNames?.body,
     )}
   >
@@ -110,43 +101,10 @@ const canonicalUrl = Astro.site
         )}
       >
         <div class="container mx-auto px-4">
-          <div
-            class="flex w-full items-center justify-center gap-x-1 text-sm tracking-wider"
-          >
-            {
-              socialLinks.map((link) => (
-                <a
-                  href={link.href}
-                  target={link.href.startsWith("http") ? "_blank" : undefined}
-                  rel={
-                    link.href.startsWith("http")
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
-                  class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-muted transition-colors duration-200 hover:text-text focus-visible:text-text"
-                >
-                  {(() => {
-                    return (
-                      <>
-                        {link.icon === "mail" ? (
-                          <Mail size={18} />
-                        ) : link.icon === "github" ? (
-                          <span class="block h-[18px] w-[18px] text-current [&>svg]:h-full [&>svg]:w-full">
-                            <GithubIcon />
-                          </span>
-                        ) : (
-                          <span class="block h-[18px] w-[18px] text-current [&>svg]:h-full [&>svg]:w-full">
-                            <LinkedinIcon />
-                          </span>
-                        )}
-                        <span class="sr-only">{link.label}</span>
-                      </>
-                    );
-                  })()}
-                </a>
-              ))
-            }
-          </div>
+          <SocialLinks
+            class="w-full justify-center gap-x-1"
+            linkClass="min-h-11 min-w-11 rounded-md"
+          />
           <div class="flex w-full items-center justify-center text-sm pt-3">
             <span class="text-muted"
               >@{new Date().getFullYear()} Alexander Schmid</span

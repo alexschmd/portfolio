@@ -20,7 +20,7 @@ const { stops } = Astro.props;
   >
     <span
       aria-hidden="true"
-      class="absolute bottom-0 left-2.5 top-0 w-px -translate-x-1/2 bg-accent/50"
+      class="absolute bottom-0 left-2.5 top-0 w-px -translate-x-1/2 bg-accent/40"
     ></span>
 
     <span
@@ -33,7 +33,7 @@ const { stops } = Astro.props;
       aria-valuemax={stops.length - 1}
       aria-valuenow="0"
       aria-valuetext={stops[0]?.title}
-      class="career-knob absolute left-2.5 block h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/25 bg-void focus-visible:ring-[3px] focus-visible:ring-accent/30"
+      class="career-knob absolute left-2.5 block h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_4px_var(--color-void),0_0_12px_color-mix(in_oklab,var(--color-accent)_45%,transparent)] focus-visible:ring-[3px] focus-visible:ring-accent/30"
     ></span>
   </div>
 

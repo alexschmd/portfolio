@@ -1,0 +1,49 @@
+---
+import { Mail } from "@lucide/astro";
+import GithubIcon from "@/assets/github.svg.astro";
+import LinkedinIcon from "@/assets/linkedin.svg.astro";
+import { socialLinks } from "@/lib/socialLinks";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  size?: number;
+  class?: string;
+  linkClass?: string;
+}
+
+const { size = 18, class: className, linkClass } = Astro.props;
+---
+
+<ul class={cn("flex items-center", className)}>
+  {
+    socialLinks.map((link) => {
+      const external = link.href.startsWith("http");
+      return (
+        <li>
+          <a
+            href={link.href}
+            target={external ? "_blank" : undefined}
+            rel={external ? "noopener noreferrer" : undefined}
+            title={link.label}
+            class={cn(
+              "inline-flex items-center justify-center rounded-lg text-muted transition-colors duration-200 hover:text-text focus-visible:text-text",
+              linkClass,
+            )}
+          >
+            {link.icon === "mail" ? (
+              <Mail size={size} />
+            ) : (
+              <span
+                class="block text-current [&>svg]:h-full [&>svg]:w-full"
+                style={`width:${size}px;height:${size}px`}
+              >
+                {link.icon === "github" ? <GithubIcon /> : <LinkedinIcon />}
+              </span>
+            )}
+            <span class="sr-only">{link.label}</span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>

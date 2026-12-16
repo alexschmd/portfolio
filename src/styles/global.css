@@ -24,12 +24,12 @@
 
 @theme {
   /* dark-only color palette */
-  --color-void: #050505;
-  --color-surface: #0a0a0a;
-  --color-muted: #787878;
-  --color-subtle: #a3a3a3;
-  --color-text: #fafafa;
-  --color-accent: #ffd60a;
+  --color-void: #0a0b0c;
+  --color-surface: #131518;
+  --color-muted: #80868c;
+  --color-subtle: #a3a8ad;
+  --color-text: #ecedee;
+  --color-accent: #ea8443;
 
   --font-system:
     -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter",
@@ -40,6 +40,7 @@
   --color-background: var(--color-void);
 
   /* typography */
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;
 
   /* custom animations */
@@ -114,7 +115,23 @@
 
 html {
   scrollbar-gutter: stable;
+  color-scheme: dark;
 }
+
+/* Inline links in running text: faint underline that picks up the accent. */
+.text-link {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--color-muted) 70%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s;
+}
+.text-link:hover,
+.text-link:focus-visible {
+  text-decoration-color: var(--color-accent);
+}
+
 
 /* Minimal Markdown typography (replacement for Tailwind Typography "prose") */
 .prose {
