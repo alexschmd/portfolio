@@ -1,0 +1,57 @@
+import type { Weather } from "@/lib/sky";
+
+// Current weather in Essen from Open-Meteo, shared by the page and /weather.json.
+// The server keeps it for ten minutes, so visitors almost never wait for it.
+
+const url = new URL("https://api.open-meteo.com/v1/forecast");
+url.search = new URLSearchParams({
+  latitude: "51.46",
+  longitude: "7.01",
+  current: "temperature_2m,weather_code",
+  daily: "sunrise,sunset",
+  timezone: "Europe/Berlin",
+  forecast_days: "1",
+  timeformat: "unixtime",
+}).toString();
+
+async function loadWeather(): Promise<Weather> {
+  const response = await fetch(url, { signal: AbortSignal.timeout(5000) });
+  if (!response.ok) throw new Error("Weather unavailable");
+  const { current, daily } = await response.json();
+  const data = {
+    temperature: current.temperature_2m,
+    code: current.weather_code,
+    sunrise: daily.sunrise[0] * 1000,
+    sunset: daily.sunset[0] * 1000,
+  };
+  if (
+    !Object.values(data).every(Number.isFinite) ||
+    !(data.sunset > data.sunrise && data.sunrise > 0)
+  )
+    throw new Error("Invalid weather");
+  return data;
+}
+
+let pending: Promise<Weather> | undefined;
+let expires = 0;
+
+export function getWeather() {
+  if (!pending || Date.now() >= expires) {
+    const request = loadWeather();
+    pending = request;
+    expires = Date.now() + 600_000;
+    // A failed request is tried again after half a minute.
+    request.catch(() => {
+      if (pending === request) expires = Date.now() + 30_000;
+    });
+  }
+  return pending;
+}
+
+/** The weather if it arrives within `wait` ms, else undefined. Never throws. */
+export function weatherWithin(wait: number) {
+  return Promise.race([
+    getWeather().catch(() => undefined),
+    new Promise<undefined>((resolve) => setTimeout(resolve, wait)),
+  ]);
+}

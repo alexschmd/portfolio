@@ -1,4 +1,21 @@
-<weather-sky aria-hidden="true"><canvas></canvas></weather-sky>
+---
+import { scenes, skyAt, type Weather } from "@/lib/sky";
+
+const { weather } = Astro.props as { weather?: Weather };
+
+// Until the script draws the pixel sky, a soft glow in the colour of the
+// current scene sits where the sun or moon will be. No box, just light.
+const hex = (rgb: number) => `#${rgb.toString(16).padStart(6, "0")}`;
+const scene = scenes[skyAt(Date.now(), weather)];
+const glow = hex(scene.colors[2]);
+const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun * 100)}% -12%, color-mix(in srgb, ${glow} 60%, transparent), color-mix(in srgb, ${glow} 22%, transparent) 48%, transparent 78%)`;
+---
+
+<weather-sky
+  aria-hidden="true"
+  data-weather={weather ? JSON.stringify(weather) : undefined}
+  style={`--sky-placeholder: ${placeholder}`}
+><canvas></canvas></weather-sky>
 
 <style>
   weather-sky {
@@ -7,12 +24,33 @@
     height: var(--sky-height);
     pointer-events: none;
   }
+  weather-sky::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--sky-placeholder);
+  }
+  /* The glow leaves a moment after the sky is drawn, so nothing flickers. */
+  weather-sky[data-ready]::before {
+    opacity: 0;
+    transition: opacity 0s 700ms;
+  }
+  /* Soft scrim so the weather line stays readable on bright skies. */
+  weather-sky::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3.5rem;
+    background: linear-gradient(color-mix(in oklab, var(--color-void) 65%, transparent), transparent);
+  }
   canvas {
+    position: relative;
     display: block;
     width: 100%;
     height: 100%;
     image-rendering: pixelated;
   }
+
 </style>
 
 <script>
@@ -23,6 +61,7 @@
   const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
   const windowLight = [242, 201, 138];
   const beaconLight = [255, 77, 61];
+  const ground = [10, 11, 12]; // --color-void
 
   function makePalette(scene: Scene) {
     return [0, ...scenes[scene].colors].map((rgb) => [rgb >> 16, (rgb >> 8) & 255, rgb & 255]);
@@ -46,10 +85,19 @@
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
       const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      // The page brings the current weather along, so the first frame already
+      // shows the right scene; /weather.json only keeps it fresh afterwards.
       let weather: Weather | undefined;
-      let scene = skyAt(Date.now());
-      let dark = isDark(Date.now());
+      try {
+        weather = this.dataset.weather ? JSON.parse(this.dataset.weather) : undefined;
+      } catch {
+        weather = undefined;
+      }
+      let scene = skyAt(Date.now(), weather);
+      let dark = isDark(Date.now(), weather);
       let palette = makePalette(scene);
+      // A scene change blends the old colours into the new ones.
+      let blend: { from: number[][]; to: number[][]; start: number } | undefined;
       let frame: ImageData | undefined;
       let skyline = new Uint8Array(0);
       let columns: number[] = [];
@@ -58,6 +106,13 @@
 
       const draw = () => {
         if (!frame) return;
+        if (blend) {
+          const k = Math.min(1, (performance.now() - blend.start) / 1200);
+          const eased = 1 - (1 - k) ** 3;
+          const { from, to } = blend;
+          palette = to.map((color, i) => color.map((c, j) => Math.round(from[i][j] + (c - from[i][j]) * eased)));
+          if (k === 1) blend = undefined;
+        }
         const sky = scenes[scene];
         const { width, height, data } = frame;
         const t = motion.matches ? 14 : performance.now() / 1000;
@@ -76,10 +131,13 @@
               let color: number[] | null = null;
               if (cell === WINDOW && dark && hash(x * 31.7 + y * 7.3) > 0.8) color = windowLight;
               if (cell === BEACON && dark && blink) color = beaconLight;
-              data[i] = color?.[0] ?? 0;
-              data[i + 1] = color?.[1] ?? 0;
-              data[i + 2] = color?.[2] ?? 0;
-              data[i + 3] = color ? 255 : 0;
+              // Buildings are drawn in the page colour, so the glow behind
+              // the canvas never shines through them.
+              color ??= ground;
+              data[i] = color[0];
+              data[i + 1] = color[1];
+              data[i + 2] = color[2];
+              data[i + 3] = 255;
               continue;
             }
 
@@ -200,9 +258,14 @@
         const next = skyAt(now, weather);
         const nextDark = isDark(now, weather);
         if (next === scene && nextDark === dark) return;
+        const animate = visible && !motion.matches && this.hasAttribute("data-ready");
+        if (next !== scene) {
+          const to = makePalette(next);
+          blend = animate ? { from: palette.map((c) => [...c]), to, start: performance.now() } : undefined;
+          if (!animate) palette = to;
+        }
         scene = next;
         dark = nextDark;
-        palette = makePalette(scene);
         refresh();
       };
       const controller = new AbortController();
@@ -234,6 +297,8 @@
         columns = Array.from({ length: canvas.width + canvas.height }, (_, i) =>
           hash(i) > 0.72 ? hash(i + 971) : -1);
         refresh();
+        // The first real frame fades in over the placeholder.
+        this.setAttribute("data-ready", "");
       });
       const observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
