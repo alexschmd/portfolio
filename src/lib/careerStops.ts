@@ -26,7 +26,7 @@ export const careerStops: CareerStop[] = [
     imageSrc: "/logos/hsrw.svg",
     companyUrl: "https://www.hochschule-rhein-waal.de/",
     company: "Hochschule Rhein-Waal",
-    title: "Verwaltungsinformatik – E-Government (B.Sc.)",
+    title: "Verwaltungsinformatik: E-Government (B.Sc.)",
     start: "2023-09",
     description:
       "Im dualen Studium verbinde ich Informatik mit Verwaltung, Recht und Wirtschaft.",
