@@ -1,0 +1,112 @@
+---
+import type { CareerStop } from "@/lib/careerStops";
+
+interface Props {
+  stops: CareerStop[];
+}
+
+const { stops } = Astro.props;
+
+const monthYear = new Intl.DateTimeFormat("de-DE", {
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function parseMonth(value: string) {
+  const [year, month] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, 1));
+}
+
+const format = (value: string) => monthYear.format(parseMonth(value)).replace(".", "");
+
+// Short pseudo commit ids, stable per station, for the git log look.
+function shortId(stop: CareerStop) {
+  let h = 0x811c9dc5;
+  for (const char of stop.title + stop.start) {
+    h = Math.imul(h ^ char.charCodeAt(0), 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0").slice(0, 7);
+}
+
+const entries = stops.map((stop, index) => ({
+  ...stop,
+  id: shortId(stop),
+  current: !stop.end,
+  head: index === 0,
+  range: `${format(stop.start)} – ${stop.end ? format(stop.end) : "heute"}`,
+}));
+---
+
+<ol class="relative">
+  {
+    entries.map((entry, index) => (
+      <li class="relative grid grid-cols-[1.25rem_1fr] gap-x-4 pb-8 last:pb-0">
+        {index < entries.length - 1 && (
+          <span
+            aria-hidden="true"
+            class:list={[
+              "absolute left-2.5 top-4 bottom-0 w-px -translate-x-1/2",
+              entries[index + 1].current ? "bg-accent/50" : "bg-white/10",
+            ]}
+          />
+        )}
+        <span
+          aria-hidden="true"
+          class:list={[
+            "relative z-10 mt-[0.3rem] ml-[0.3125rem] block h-2.5 w-2.5 rounded-full",
+            entry.current
+              ? "bg-accent shadow-[0_0_0_4px_var(--color-void),0_0_12px_color-mix(in_oklab,var(--color-accent)_50%,transparent)]"
+              : "border border-white/30 bg-void shadow-[0_0_0_4px_var(--color-void)]",
+          ]}
+        />
+
+        <div class="min-w-0">
+          <p class="flex flex-wrap items-center gap-x-2.5 font-mono text-xs leading-5">
+            <span class={entry.current ? "text-accent" : "text-muted"}>{entry.id}</span>
+            {entry.head && (
+              <span class="rounded border border-accent/40 px-1.5 text-[11px] leading-4 text-accent">
+                HEAD
+              </span>
+            )}
+            <span class="text-muted">{entry.range}</span>
+          </p>
+
+          <div class="mt-2 flex items-center gap-2.5">
+            <span class="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-md bg-white/[0.04] ring-1 ring-inset ring-white/10">
+              {entry.Logo ? (
+                <span class="flex h-full w-full items-center justify-center p-0.5 [&>svg]:h-auto [&>svg]:max-h-full [&>svg]:w-full">
+                  <entry.Logo />
+                </span>
+              ) : entry.imageSrc ? (
+                <img
+                  src={entry.imageSrc}
+                  alt=""
+                  class="h-full w-full bg-white object-contain p-0.5"
+                  loading="lazy"
+                  decoding="async"
+                />
+              ) : null}
+            </span>
+            <h3 class="min-w-0 text-[15px] font-medium leading-snug text-text">{entry.title}</h3>
+          </div>
+
+          {entry.companyUrl ? (
+            <a
+              href={entry.companyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="mt-1 inline-block text-[13px] text-subtle transition-colors hover:text-accent"
+            >
+              {entry.company}
+            </a>
+          ) : (
+            <p class="mt-1 text-[13px] text-subtle">{entry.company}</p>
+          )}
+
+          <p class="mt-2 text-[13px] leading-relaxed text-muted">{entry.description}</p>
+        </div>
+      </li>
+    ))
+  }
+</ol>
