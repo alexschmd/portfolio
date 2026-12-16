@@ -10,7 +10,7 @@ export default defineConfig({
   integrations: [sitemap()],
   // Former subpages now live as sections on the start page.
   redirects: {
-    "/about": "/#werdegang",
+    "/about": "/#bisher",
     "/projects": "/#projekte",
   },
   adapter: node({
