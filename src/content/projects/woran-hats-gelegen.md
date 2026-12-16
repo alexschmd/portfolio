@@ -1,6 +1,7 @@
 ---
 title: "Woran hat´s gelegen?"
-summary: "Eine Website, wenn man mal eine Ausrede braucht."
+summary: "Ausreden-Generator für jede Gelegenheit"
+details: "Ein Klick und du hast eine Ausrede, mal erstaunlich plausibel, mal völlig absurd."
 date: "2024-04-11"
 tags: ["HTML", "CSS", "JavaScript"]
 liveUrl: "https://woranhatsgelegen.de"

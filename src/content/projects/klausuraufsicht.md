@@ -1,6 +1,7 @@
 ---
 title: "Klausuraufsicht v2"
-summary: "Eine Vollbildanzeige für den Prüfungsraum mit Uhrzeit, Zeitleiste und Abgabefristen."
+summary: "Uhr und Abgabezeiten für den Prüfungsraum"
+details: "Die Aufsicht trägt die Prüfungsteile ein, die App berechnet daraus alle Abgabezeiten und zeigt sie auf einer Zeitleiste. Die Uhr gibt es auch als Fallblattanzeige."
 date: "2026-07-21"
 tags: ["TanStack Start", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "Vite", "Motion", "Three.js"]
 draft: false

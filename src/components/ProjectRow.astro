@@ -1,86 +1,73 @@
 ---
-import { type CollectionEntry, render } from "astro:content";
-import { ChevronDown, ExternalLinkIcon } from "@lucide/astro";
-import GithubIcon from "@/assets/github.svg.astro";
+import type { CollectionEntry } from "astro:content";
 import ProjectTagIcons from "@/components/ProjectTagIcons.astro";
+import { techHighlights } from "@/lib/techHighlights";
 
 type Props = {
   project: CollectionEntry<"projects">;
 };
 
 const { project } = Astro.props;
-const { title, summary, date, tags, liveUrl, repoUrl } = project.data;
-const { Content } = await render(project);
-const month = date
-  ? new Intl.DateTimeFormat("de-DE", { month: "short" }).format(date).replace(".", "")
-  : null;
+const { title, summary, details, tags, liveUrl, repoUrl } = project.data;
+const highlights = techHighlights(tags);
+
+// The short "details" text, or else the first paragraph of the project text.
+// A question heading right before that paragraph is kept, since it answers it.
+const blocks = (project.body ?? "").split(/\n\s*\n/).map((block) => block.trim());
+const first = blocks.findIndex((block) => block && !/^(#|!\[|[-*>] |\d+\. )/.test(block));
+const question = first > 0 && /^#+ .*\?$/.test(blocks[first - 1]) ? blocks[first - 1].replace(/^#+ /, "") : "";
+const intro =
+  details ??
+  (first === -1
+    ? undefined
+    : `${question} ${blocks[first]}`
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/[*_`]/g, "")
+        .replace(/\s+/g, " ")
+        .trim());
+
+const repoHost = repoUrl ? new URL(repoUrl).hostname.replace(/^www\./, "") : null;
+const repoLabel = repoHost === "github.com" ? "Code auf GitHub" : "Code ansehen";
 ---
 
-<li>
-  <details
-    id={`projekt-${project.id}`}
-    name="projekte"
-    class="project group/project -mx-3 scroll-mt-8 rounded-lg transition-colors duration-200 open:bg-white/[0.025]"
-  >
+<li class="border-b border-white/[0.06] last:border-b-0">
+  <details id={`projekt-${project.id}`} name="projekte" class="project group/project scroll-mt-8">
     <summary
-      class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-0.5 rounded-lg px-3 py-2.5 transition-colors duration-200 hover:bg-white/[0.03] focus-visible:bg-white/[0.03] focus-visible:outline-none sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden"
+      class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 py-3 focus-visible:outline-none sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden"
     >
-      <span class="truncate text-[15px] text-text">{title}</span>
       <span
-        class="order-3 col-span-2 min-w-0 truncate text-[13px] text-muted sm:order-none sm:col-span-1 sm:group-open/project:opacity-0"
+        class="truncate text-[15px] text-text decoration-muted underline-offset-4 group-hover/project:underline group-focus-visible/project:underline group-open/project:text-accent"
       >
+        {title}
+      </span>
+      <span class="order-3 col-span-2 min-w-0 truncate text-[13px] text-muted sm:order-none sm:col-span-1">
         {summary}
       </span>
-      <span class="flex items-center gap-2 font-mono text-xs text-muted">
-        {month && <time datetime={date!.toISOString()}>{month}</time>}
-        <ChevronDown
-          size={14}
-          class="translate-y-0.5 transition-transform duration-200 group-open/project:rotate-180 group-open/project:text-accent"
-        />
-      </span>
+      {highlights.length > 0 && <ProjectTagIcons tags={highlights} />}
     </summary>
 
-    <div class="px-3 pb-5 pt-1">
-      <p class="hidden text-[13px] leading-relaxed text-subtle sm:block">{summary}</p>
-
-      <div class="project-body prose max-w-none sm:mt-4">
-        <Content />
-      </div>
-
-      <div class="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        {tags.length > 0 && <ProjectTagIcons tags={tags} />}
-        {
-          (liveUrl || repoUrl) && (
-            <div class="flex items-center gap-4 font-mono text-xs">
+    {
+      (intro || liveUrl || repoUrl) && (
+        <div class="pb-5 text-[14px] leading-[1.7] text-subtle sm:pl-[11rem]">
+          {intro && <p class="max-w-[52ch]">{intro}</p>}
+          {(liveUrl || repoUrl) && (
+            <p class:list={["flex gap-4", intro && "mt-2"]}>
               {liveUrl && (
-                <a
-                  href={liveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
-                >
-                  <ExternalLinkIcon size={13} />
-                  Live ansehen
+                <a href={liveUrl} target="_blank" rel="noopener noreferrer" class="text-link">
+                  Zur App
                 </a>
               )}
               {repoUrl && (
-                <a
-                  href={repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent focus-visible:text-accent focus-visible:outline-none"
-                >
-                  <span class="block h-[13px] w-[13px]">
-                    <GithubIcon />
-                  </span>
-                  Code
+                <a href={repoUrl} target="_blank" rel="noopener noreferrer" class="text-link">
+                  {repoLabel}
                 </a>
               )}
-            </div>
-          )
-        }
-      </div>
-    </div>
+            </p>
+          )}
+        </div>
+      )
+    }
   </details>
 </li>
 
@@ -92,34 +79,16 @@ const month = date
   .project::details-content {
     block-size: 0;
     overflow: hidden;
-    opacity: 0;
     transition:
-      block-size 280ms cubic-bezier(0.32, 0.72, 0, 1),
-      opacity 200ms ease,
-      content-visibility 280ms allow-discrete;
+      block-size 240ms cubic-bezier(0.32, 0.72, 0, 1),
+      content-visibility 240ms allow-discrete;
   }
   .project[open]::details-content {
     block-size: auto;
-    opacity: 1;
   }
   @media (prefers-reduced-motion: reduce) {
     .project::details-content {
       transition: none;
     }
-  }
-
-  /* Project texts are short: keep the markdown compact inside the row. */
-  .project-body {
-    font-size: 13px;
-    line-height: 1.7;
-  }
-  .project-body :global(h2) {
-    margin-top: 1.4em;
-    margin-bottom: 0.4em;
-    font-size: 14px;
-    font-weight: 500;
-  }
-  .project-body :global(h2:first-child) {
-    margin-top: 0;
   }
 </style>

@@ -1,6 +1,7 @@
 ---
 title: "St. Georg App"
-summary: "Ein gemeinsames Portal für die Jugendarbeit in St. Georg, vom Gruppenstundenbudget bis zum Dienstplan."
+summary: "Portal für die Jugendarbeit in St. Georg"
+details: "Messdiener und Pfadfinder verwalten hier mit einem Konto ihr Budget und ihre Dienstpläne. Dazu gehört ein Live-Dashboard für die TZ mit Busabfahrten und Spotify."
 date: "2025-11-16"
 tags: ["TanStack Start", "React", "TypeScript", "Tailwind CSS", "shadcn/ui", "Better Auth", "Drizzle ORM", "PostgreSQL", "Zod", "Bun", "Turborepo"]
 liveUrl: "https://v1.stgeorg.app"

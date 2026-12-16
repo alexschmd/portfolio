@@ -1,6 +1,7 @@
 ---
 title: "DVD Logo"
-summary: "Das klassische DVD Logo, was sich auf dem Bildschirm bewegt, an den Wänden abprallt und dann zufällig die Farbe wechselt."
+summary: "Das DVD Logo, das an den Rändern abprallt"
+details: "Bei jedem Aufprall wechselt das Logo die Farbe und ein Zähler zählt mit. Ein Klick macht es schneller."
 date: "2024-02-24"
 tags: ["HTML", "CSS", "JavaScript"]
 liveUrl: "https://dvd.schmidalex.de"

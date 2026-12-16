@@ -1,6 +1,6 @@
 ---
 title: "Lustiger Koch"
-summary: "Für ein Testat in der Uni musste das Spiel 'Lustiger Koch‘ umgesetzt werden. Hier ist meine Implementation."
+summary: "Das Spiel Lustiger Koch als Uni-Testat"
 date: "2024-05-23"
 tags: ["HTML", "CSS", "JavaScript"]
 liveUrl: "https://lustigerkoch.schmidalex.de"

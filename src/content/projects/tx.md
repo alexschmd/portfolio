@@ -1,6 +1,7 @@
 ---
 title: "tx"
-summary: "Interviews und Meetings transkribieren, ohne dass die Aufnahme das eigene Gerät verlässt."
+summary: "Transkription, die auf dem eigenen Gerät bleibt"
+details: "Wandelt Aufnahmen in Text um und ordnet ihn den einzelnen Stimmen zu. Die Modelle laufen per WebAssembly im Browser, die Aufnahme verlässt nie das Gerät."
 date: "2026-12-14"
 tags: ["React", "TypeScript", "TanStack Router", "Tailwind CSS", "Vite", "ONNX Runtime Web", "WebAssembly"]
 liveUrl: "https://tx.schmidalex.de"

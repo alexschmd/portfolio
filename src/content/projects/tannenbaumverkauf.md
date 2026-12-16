@@ -1,6 +1,7 @@
 ---
 title: "Routenoptimierung"
-summary: "Eine App, die die Reihenfolge der Lieferstopps für den örtlichen Tannenbaumverkauf plant."
+summary: "Lieferrouten für den Tannenbaumverkauf"
+details: "Berechnet aus allen Lieferadressen die schnellste Reihenfolge. Heute ist die Routenplanung Teil der St. Georg App."
 date: "2025-10-28"
 tags: ["TanStack Start", "React", "TypeScript", "Tailwind CSS", "Drizzle ORM", "PostgreSQL"]
 liveUrl: "https://stgeorg.app"

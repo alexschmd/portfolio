@@ -1,6 +1,7 @@
 ---
 title: "Pubquiz App"
-summary: "Punkte in der Regie vergeben und auf dem Beamer live mitverfolgen, wie sich die Rangliste verschiebt."
+summary: "Punkte vergeben, Rangliste auf dem Beamer"
+details: "In der Regie vergebe ich Punkte für bis zu zehn Teams, auf dem Beamer tauschen sie animiert die Plätze. Beide Ansichten laufen in zwei Tabs und gleichen sich direkt ab."
 date: "2026-11-21"
 tags: ["TanStack Start", "React", "TypeScript", "Vite", "CSS", "Motion"]
 liveUrl: "https://pubquiz.schmidalex.de"

@@ -7,6 +7,8 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string().trim().min(1),
     summary: z.string().trim().min(1),
+    /** One or two sentences shown when the project is expanded. */
+    details: z.string().trim().min(1).optional(),
     date: z.coerce.date().optional(),
     tags: z
       .array(z.string().trim().min(1))

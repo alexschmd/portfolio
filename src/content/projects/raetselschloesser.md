@@ -1,6 +1,7 @@
 ---
 title: "Rätselschlösser"
-summary: "Digitale Zahlenschlösser für Escape Rooms und Rätselspiele."
+summary: "Digitale Zahlenschlösser für Escape Rooms"
+details: "Statt an einem echten Schloss probieren die Spielenden ihre Lösung an einem digitalen Zahlenschloss aus."
 date: "2025-02-18"
 tags: ["Next.js", "shadcn", "zod", "Tailwind CSS"]
 liveUrl: "https://schloss.schmidalex.de"
