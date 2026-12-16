@@ -1,31 +1,18 @@
 ---
-import WeatherSky from "@/components/WeatherSky.astro";
+import SkyHeader from "@/components/SkyHeader.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import IndexLinkItem from "@/components/IndexLinkItem.astro";
 import ProjectRow from "@/components/ProjectRow.astro";
 import SocialLinks from "@/components/SocialLinks.astro";
 import { getPublishedProjects } from "@/lib/projects";
-import { condition, scenes, skyAt } from "@/lib/sky";
-import { weatherWithin } from "@/lib/weather";
+import { skyContext } from "@/lib/skyContext";
 
 const siteTitle = "Alexander Schmid";
 const description =
   "Mein Portfolio gibt dir einen kleinen Einblick in meine bisherigen Projekte, Erfahrung und Werdegang.";
 
 const projects = await getPublishedProjects();
-
-// Weather and time come with the page, so the header is right from the first
-// paint. The weather is cached on the server; a cold cache waits at most 300ms.
-const weather = await weatherWithin(300);
-const weatherLabel = weather
-  ? `${Math.round(weather.temperature)} °C, ${condition(weather.code)}`
-  : undefined;
-const { accent } = scenes[skyAt(Date.now(), weather)];
-const localTime = new Intl.DateTimeFormat("de-DE", {
-  timeZone: "Europe/Berlin",
-  hour: "2-digit",
-  minute: "2-digit",
-}).format(new Date());
+const sky = await skyContext();
 const projectsByYear = Object.entries(
   Object.groupBy(projects, (project) =>
     project.data.date ? String(project.data.date.getFullYear()) : "Ohne Datum",
@@ -33,14 +20,9 @@ const projectsByYear = Object.entries(
 ).sort(([a], [b]) => (Number(b) || 0) - (Number(a) || 0));
 ---
 
-<BaseLayout title={siteTitle} description={description} accent={accent}>
-  <WeatherSky weather={weather} />
+<BaseLayout title={siteTitle} description={description} accent={sky.accent}>
+  <SkyHeader {...sky} />
   <div class="relative mx-auto w-full max-w-[640px] px-5">
-    <div class="absolute inset-x-5 top-6 flex flex-wrap items-center gap-x-4 font-mono text-xs text-text [text-shadow:0_1px_4px_#0a0b0c]">
-      <span>Essen</span>
-      <a id="weather" hidden={!weatherLabel} href="https://open-meteo.com/" title="Wetterdaten von Open-Meteo">{weatherLabel}</a>
-      <time id="local-time" class="tabular-nums">{localTime}</time>
-    </div>
     <header class="pt-[calc(var(--sky-height)+2.25rem)] opacity-0 animate-fade-in-up sm:pt-[calc(var(--sky-height)+3rem)]" style="animation-delay: 0s;">
       <div class="flex items-center justify-between gap-4">
         <h1 class="text-[32px] font-semibold tracking-[-0.025em] text-text sm:text-[34px]">Alexander Schmid</h1>
@@ -96,17 +78,6 @@ const projectsByYear = Object.entries(
   </div>
 </BaseLayout>
 
-<style>
-  :global(:root) {
-    --sky-height: clamp(220px, 36vh, 300px);
-  }
-  @media (max-width: 600px) {
-    :global(:root) {
-      --sky-height: 210px;
-    }
-  }
-</style>
-
 <script>
   // Links like /#projekt-tx open the matching project.
   const openProjectFromHash = () => {
@@ -125,19 +96,4 @@ const projectsByYear = Object.entries(
   };
   document.addEventListener("astro:page-load", openProjectFromHash);
   window.addEventListener("hashchange", openProjectFromHash);
-
-  const clock = new Intl.DateTimeFormat("de-DE", {
-    timeZone: "Europe/Berlin",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  document.addEventListener("astro:page-load", () => {
-    const time = document.querySelector("#local-time");
-    if (!time) return;
-    const update = () => { time.textContent = clock.format(new Date()) };
-    update();
-    const timer = window.setInterval(update, 1000);
-    document.addEventListener("astro:before-swap", () => clearInterval(timer), { once: true });
-  });
 </script>
