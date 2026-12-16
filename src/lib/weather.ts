@@ -35,11 +35,12 @@ async function loadWeather(): Promise<Weather> {
 let cached: Weather | undefined;
 let pending: Promise<Weather> | undefined;
 let expires = 0;
+let fetchedAt = 0;
 
 export function getWeather() {
   if (!pending || Date.now() >= expires) {
-    cached = undefined;
     const request = loadWeather().then((data) => {
+      fetchedAt = Date.now();
       cached = data;
       return data;
     });
@@ -56,5 +57,16 @@ export function getWeather() {
 // Start a shared request on a cache miss. The browser can await it via /weather.json.
 export function cachedWeather() {
   void getWeather().catch(() => undefined);
-  return cached;
+  return Date.now() - fetchedAt < 600_000 ? cached : undefined;
+}
+
+// Keep the last reading during refreshes and short outages. The page still
+// uses cachedWeather so its browser can request fresh data on a cache miss.
+export function previewWeather() {
+  const fresh = cachedWeather();
+  const age = Date.now() - fetchedAt;
+  return {
+    weather: age < 3_600_000 ? cached : undefined,
+    maxAge: fresh ? Math.max(0, Math.floor((600_000 - age) / 1000)) : 30,
+  };
 }
