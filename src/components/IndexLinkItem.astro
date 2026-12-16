@@ -1,32 +1,15 @@
 ---
-import { ChevronRight } from "@lucide/astro";
-
 interface Props {
-  href?: string;
   id?: string;
   label: string;
-  actionText?: string;
   style?: string;
 }
 
-const { href, id, label, actionText = "Alle anzeigen", style } = Astro.props;
+const { id, label, style } = Astro.props;
 ---
 
-<div id={id} class="group scroll-mt-8 animate-enter" style={style}>
-  <div class="flex w-full items-center justify-between gap-4">
-    <h2 class="shrink-0 text-[13px] font-medium text-text">{label}</h2>
-    {
-      href && (
-        <a
-          href={href}
-          class="inline-flex shrink-0 items-center gap-0.5 rounded-sm font-mono text-xs text-muted transition-colors duration-200 hover:text-accent focus-visible:text-accent"
-        >
-          {actionText}
-          <ChevronRight size={14} />
-        </a>
-      )
-    }
-  </div>
+<div id={id} class="scroll-mt-8 animate-enter" style={style}>
+  <h2 class="text-[13px] font-medium text-text">{label}</h2>
   <div class="mt-6">
     <slot />
   </div>

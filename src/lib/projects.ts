@@ -12,8 +12,3 @@ export async function getPublishedProjects() {
   const projects = await getCollection("projects", ({ data }) => !data.draft);
   return projects.sort(compareByDateDesc);
 }
-
-export async function getLatestProjects(limit = 3) {
-  const projects = await getPublishedProjects();
-  return projects.slice(0, limit);
-}

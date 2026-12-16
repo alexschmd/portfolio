@@ -4,8 +4,6 @@ import "@fontsource-variable/inter";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
-import { ArrowLeftIcon } from "@lucide/astro";
-
 
 interface Props {
   title: string;
@@ -18,27 +16,9 @@ interface Props {
     main?: string;
     footer?: string;
   };
-  backToLink?:
-    | false
-    | {
-        text: string;
-        href: string;
-      };
 }
 
-const defaultBackToLink: Props["backToLink"] = {
-  text: "Zurück",
-  href: "/",
-};
-
-const {
-  title,
-  description,
-  accent,
-  classNames,
-  backToLink = defaultBackToLink,
-} = Astro.props;
-const isHomepage = Astro.url.pathname === "/";
+const { title, description, accent, classNames } = Astro.props;
 const canonicalUrl = Astro.site
   ? new URL(Astro.url.pathname, Astro.site).toString()
   : Astro.url.toString();
@@ -90,21 +70,6 @@ const canonicalUrl = Astro.site
       <div class="flex-1">
         <slot />
       </div>
-      {
-        !isHomepage && backToLink && (
-          <div class="sticky bottom-[max(1rem,env(safe-area-inset-bottom))] z-[100] mx-auto w-full max-w-5xl px-6 py-4 pointer-events-none">
-            <div class="flex justify-center">
-              <a
-                href={backToLink.href}
-                class="pointer-events-auto group inline-flex items-center justify-center gap-2 rounded-md border border-white/10 bg-void/70 px-3 py-2 text-muted outline-none backdrop-blur transition-[color,background-color,border-color,box-shadow] duration-200 hover:border-white/20 hover:bg-surface hover:text-text hover:shadow-xs focus-visible:border-accent/40 focus-visible:ring-[3px] focus-visible:ring-accent/40"
-              >
-                <ArrowLeftIcon class="transition-transform duration-200 group-hover:-translate-x-0.5" />
-                <span class="text-sm tracking-wide">{backToLink.text}</span>
-              </a>
-            </div>
-          </div>
-        )
-      }
       <footer
         class={cn(
           "mx-auto w-full max-w-[640px] px-5 pb-[max(2rem,env(safe-area-inset-bottom))]",
