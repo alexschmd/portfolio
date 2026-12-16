@@ -32,12 +32,17 @@ async function loadWeather(): Promise<Weather> {
   return data;
 }
 
+let cached: Weather | undefined;
 let pending: Promise<Weather> | undefined;
 let expires = 0;
 
 export function getWeather() {
   if (!pending || Date.now() >= expires) {
-    const request = loadWeather();
+    cached = undefined;
+    const request = loadWeather().then((data) => {
+      cached = data;
+      return data;
+    });
     pending = request;
     expires = Date.now() + 600_000;
     // A failed request is tried again after half a minute.
@@ -48,10 +53,8 @@ export function getWeather() {
   return pending;
 }
 
-/** The weather if it arrives within `wait` ms, else undefined. Never throws. */
-export function weatherWithin(wait: number) {
-  return Promise.race([
-    getWeather().catch(() => undefined),
-    new Promise<undefined>((resolve) => setTimeout(resolve, wait)),
-  ]);
+// Start a shared request on a cache miss. The browser can await it via /weather.json.
+export function cachedWeather() {
+  void getWeather().catch(() => undefined);
+  return cached;
 }

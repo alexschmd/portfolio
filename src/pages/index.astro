@@ -13,7 +13,7 @@ const description =
   "Mein Portfolio gibt dir einen kleinen Einblick in meine bisherigen Projekte, Erfahrung und Werdegang.";
 
 const projects = await getPublishedProjects();
-const sky = await skyContext();
+const sky = skyContext();
 
 const stations: Station[] = [
   {
@@ -93,7 +93,12 @@ const projectsByYear = Object.entries(
 <script>
   // Links like /#projekt-tx open the matching project.
   const openProjectFromHash = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id: string;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
     if (!id.startsWith("projekt-")) return;
     const project = document.getElementById(id);
     if (project instanceof HTMLDetailsElement) {
@@ -106,6 +111,6 @@ const projectsByYear = Object.entries(
       project.scrollIntoView({ block: "start" });
     }
   };
-  document.addEventListener("astro:page-load", openProjectFromHash);
+  openProjectFromHash();
   window.addEventListener("hashchange", openProjectFromHash);
 </script>

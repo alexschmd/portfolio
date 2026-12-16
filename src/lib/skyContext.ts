@@ -1,5 +1,5 @@
 import { condition, scenes, skyAt, type Scene, type Weather } from "@/lib/sky";
-import { weatherWithin } from "@/lib/weather";
+import { cachedWeather } from "@/lib/weather";
 
 export type SkyContext = {
   weather?: Weather;
@@ -12,10 +12,10 @@ export type SkyContext = {
 /**
  * Everything a page with the sky header needs on the server: the weather, its
  * label, the local time and the accent colour of the current scene. The
- * weather is cached on the server; a cold cache waits at most 300ms.
+ * weather is cached on the server; a cold cache fills in the background.
  */
-export async function skyContext(): Promise<SkyContext> {
-  const weather = await weatherWithin(300);
+export function skyContext(): SkyContext {
+  const weather = cachedWeather();
   const scene = skyAt(Date.now(), weather);
   return {
     weather,

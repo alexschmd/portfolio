@@ -250,6 +250,7 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
 
       const refresh = () => {
         clearInterval(timer);
+        if (document.hidden) return;
         draw();
         if (visible && !motion.matches) timer = window.setInterval(draw, 1000 / 24);
       };
@@ -288,7 +289,7 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
           // Keep the last available weather during network interruptions.
         }
       };
-      void load();
+      if (!weather) void load();
       const poll = window.setInterval(load, 600_000);
       const clock = window.setInterval(updateScene, 60_000);
       const resize = new ResizeObserver(() => {
@@ -308,6 +309,7 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
       });
       resize.observe(this);
       observer.observe(this);
+      document.addEventListener("visibilitychange", refresh);
       motion.addEventListener("change", refresh);
       this.cleanup = () => {
         clearInterval(timer);
@@ -316,6 +318,7 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
         clearInterval(clock);
         resize.disconnect();
         observer.disconnect();
+        document.removeEventListener("visibilitychange", refresh);
         motion.removeEventListener("change", refresh);
       };
     }

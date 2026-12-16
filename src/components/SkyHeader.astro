@@ -34,12 +34,12 @@ const { weather, weatherLabel, localTime } = Astro.props;
     minute: "2-digit",
   });
 
-  document.addEventListener("astro:page-load", () => {
-    const time = document.querySelector("#local-time");
-    if (!time) return;
-    const update = () => { time.textContent = clock.format(new Date()) };
+  const time = document.querySelector("#local-time");
+  if (time) {
+    const update = () => {
+      time.textContent = clock.format(new Date());
+      window.setTimeout(update, 60_000 - Date.now() % 60_000);
+    };
     update();
-    const timer = window.setInterval(update, 1000);
-    document.addEventListener("astro:before-swap", () => clearInterval(timer), { once: true });
-  });
+  }
 </script>

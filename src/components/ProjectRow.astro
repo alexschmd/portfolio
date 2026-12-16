@@ -150,10 +150,8 @@ const repoLabel = repoHost === "github.com" ? "Code auf GitHub" : "Code ansehen"
 
   // Without JavaScript the shared name keeps one project open at a time. With
   // it, the click handler does that, so other rows can close animated.
-  document.addEventListener("astro:page-load", () => {
-    document.querySelectorAll<HTMLDetailsElement>("details.project").forEach((project) => {
-      project.removeAttribute("name");
-      project.dataset.target = project.open ? "open" : "closed";
-    });
+  document.querySelectorAll<HTMLDetailsElement>("details.project").forEach((project) => {
+    project.removeAttribute("name");
+    project.dataset.target = project.open ? "open" : "closed";
   });
 </script>

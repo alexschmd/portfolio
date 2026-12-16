@@ -22,5 +22,4 @@ export default defineConfig({
   vite: {
     plugins: [/** @type {any} */ (tailwindcss())],
   },
-  prefetch: true,
 });
