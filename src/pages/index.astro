@@ -7,10 +7,66 @@ import ProjectRow from "@/components/ProjectRow.astro";
 import SocialLinks from "@/components/SocialLinks.astro";
 import { getPublishedProjects } from "@/lib/projects";
 import { skyContext } from "@/lib/skyContext";
+import { socialLinks } from "@/lib/socialLinks";
 
-const siteTitle = "Alexander Schmid";
+const siteTitle = "Alexander Schmid – Softwareentwickler";
 const description =
-  "Alexander Schmid – meine Apps, mein duales Studium und meine Arbeit bei IT.NRW.";
+  "Alexander Schmid – Softwareentwickler. Eigene Web-Apps und Projekte, Studium der Verwaltungsinformatik (B.Sc.) und Arbeit bei IT.NRW.";
+
+const siteOrigin = (Astro.site ?? new URL("https://schmidalex.de")).origin;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteOrigin}/#website`,
+      url: `${siteOrigin}/`,
+      name: "Alexander Schmid",
+      inLanguage: "de-DE",
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${siteOrigin}/#webpage`,
+      url: `${siteOrigin}/`,
+      name: siteTitle,
+      description,
+      inLanguage: "de-DE",
+      isPartOf: { "@id": `${siteOrigin}/#website` },
+      mainEntity: { "@id": `${siteOrigin}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteOrigin}/#person`,
+      name: "Alexander Schmid",
+      url: `${siteOrigin}/`,
+      jobTitle: "Softwareentwickler",
+      description,
+      email: "mailto:mail@schmidalex.de",
+      sameAs: socialLinks
+        .filter((link) => link.href.startsWith("http"))
+        .map((link) => link.href),
+      worksFor: {
+        "@type": "Organization",
+        name: "IT.NRW",
+        url: "https://www.it.nrw/",
+      },
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Hochschule Rhein-Waal",
+        url: "https://www.hochschule-rhein-waal.de/",
+      },
+      knowsAbout: [
+        "Softwareentwicklung",
+        "Webentwicklung",
+        "TypeScript",
+        "React",
+        "Astro",
+        "SAPUI5",
+        "ABAP",
+      ],
+    },
+  ],
+};
 
 const projects = await getPublishedProjects();
 const sky = skyContext();
@@ -49,7 +105,7 @@ const projectsByYear = Object.entries(
 ).sort(([a], [b]) => (Number(b) || 0) - (Number(a) || 0));
 ---
 
-<BaseLayout title={siteTitle} description={description} accent={sky.accent}>
+<BaseLayout title={siteTitle} description={description} accent={sky.accent} scene={sky.scene} jsonLd={jsonLd}>
   <SkyHeader {...sky} />
   <div class="relative mx-auto w-full max-w-[640px] px-5">
     <header class="pt-[calc(var(--sky-height)+2.25rem)] sm:pt-[calc(var(--sky-height)+3rem)]">

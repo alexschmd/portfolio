@@ -23,7 +23,7 @@ const { size = 18, class: className, linkClass } = Astro.props;
           <a
             href={link.href}
             target={external ? "_blank" : undefined}
-            rel={external ? "noopener noreferrer" : undefined}
+            rel={external ? "noopener noreferrer me" : "me"}
             title={link.label}
             class={cn(
               "inline-flex items-center justify-center rounded-lg text-muted transition-colors duration-200 hover:text-text focus-visible:text-text",
