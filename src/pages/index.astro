@@ -23,7 +23,7 @@ const projectsByYear = Object.entries(
 <BaseLayout title={siteTitle} description={description} accent={sky.accent}>
   <SkyHeader {...sky} />
   <div class="relative mx-auto w-full max-w-[640px] px-5">
-    <header class="pt-[calc(var(--sky-height)+2.25rem)] opacity-0 animate-fade-in-up sm:pt-[calc(var(--sky-height)+3rem)]" style="animation-delay: 0s;">
+    <header class="pt-[calc(var(--sky-height)+2.25rem)] animate-enter sm:pt-[calc(var(--sky-height)+3rem)]">
       <div class="flex items-center justify-between gap-4">
         <h1 class="text-[32px] font-semibold tracking-[-0.025em] text-text sm:text-[34px]">Alexander Schmid</h1>
         <SocialLinks class="-mr-2 gap-0.5" linkClass="h-8 w-8 rounded-xs hover:bg-white/[0.06]" size={16} />
@@ -36,7 +36,7 @@ const projectsByYear = Object.entries(
     </header>
 
     <section class="mt-16">
-      <IndexLinkItem id="werdegang" label="Werdegang" style="animation-delay: 0.1s;">
+      <IndexLinkItem id="werdegang" label="Werdegang" style="animation-delay: 80ms;">
         <div class="flex flex-col gap-4 text-[15px] leading-[1.7] text-subtle">
           <p>
             Seit September 2023 bin ich Informatik Oberinspektoranwärter bei{" "}
@@ -59,7 +59,7 @@ const projectsByYear = Object.entries(
     </section>
 
     <section class="mt-16 pb-16">
-      <IndexLinkItem id="projekte" label="Projekte" style="animation-delay: 0.3s;">
+      <IndexLinkItem id="projekte" label="Projekte" style="animation-delay: 160ms;">
         <div class="flex flex-col gap-8">
           {
             projectsByYear.map(([year, items]) => (
