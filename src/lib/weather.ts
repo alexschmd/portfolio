@@ -63,10 +63,6 @@ export function cachedWeather() {
 // Keep the last reading during refreshes and short outages. The page still
 // uses cachedWeather so its browser can request fresh data on a cache miss.
 export function previewWeather() {
-  const fresh = cachedWeather();
-  const age = Date.now() - fetchedAt;
-  return {
-    weather: age < 3_600_000 ? cached : undefined,
-    maxAge: fresh ? Math.max(0, Math.floor((600_000 - age) / 1000)) : 30,
-  };
+  cachedWeather();
+  return Date.now() - fetchedAt < 3_600_000 ? cached : undefined;
 }

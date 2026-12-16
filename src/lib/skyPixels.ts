@@ -1,5 +1,5 @@
-import { scenes, type Scene } from "./sky";
-import { hash, WINDOW, BEACON } from "./skyline";
+import { scenes, type Scene } from "./sky.ts";
+import { hash, WINDOW, BEACON } from "./skyline.ts";
 
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 // Invert the tone curve once per Bayer cell instead of raising every pixel
