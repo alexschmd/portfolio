@@ -2,6 +2,12 @@ import { scenes, type Scene } from "./sky";
 import { hash, WINDOW, BEACON } from "./skyline";
 
 const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+// Invert the tone curve once per Bayer cell instead of raising every pixel
+// to the power 0.75 each frame. Each cutoff adds one palette level.
+const cutoffs = bayer.map((value) => {
+  const threshold = (value + 0.5) / 16;
+  return [1, 2, 3, 4].map(level => ((level - threshold) / 4) ** (4 / 3));
+});
 const windowLight = [242, 201, 138];
 export const beaconLight = [255, 77, 61];
 const ground = [10, 11, 12]; // --color-void
@@ -20,15 +26,20 @@ function noise(x: number, y: number) {
   return row(key) * (1 - v) + row(key + 997) * v;
 }
 
-export function rainColumns(width: number, height: number) {
-  return Array.from({ length: width + height }, (_, i) =>
+export function prepareSky(width: number, height: number) {
+  const columns = Array.from({ length: width + height }, (_, i) =>
     hash(i) > 0.72 ? hash(i + 971) : -1);
+  const stars = new Uint8Array(width * Math.ceil(height * 0.55));
+  for (let i = 0; i < stars.length; i++) stars[i] = Number(hash(i) > 0.995);
+  // Snow sways by one column in either direction.
+  const snowOffsets = Array.from({ length: width + 2 }, (_, i) => hash(i - 1) * 400);
+  return { columns, stars, snowOffsets };
 }
 
 export function paintSky(
   frame: { width: number; height: number; data: Uint8ClampedArray },
   skyline: Uint8Array,
-  columns: number[],
+  { columns, stars, snowOffsets }: ReturnType<typeof prepareSky>,
   scene: Scene,
   dark: boolean,
   t: number,
@@ -43,13 +54,16 @@ export function paintSky(
 
   for (let y = 0; y < height; y++) {
     const v = 1 - y / height;
+    const rainOffset = rain ? Math.floor(v * height * 0.3) : 0;
+    const sway = scene === "snow" ? Math.round(Math.sin(t * 0.8 + y * 0.15) * 1.2) : 0;
+    const row = (y % 4) * 4;
     let left = 0, right = 0;
     for (let x = 0; x < width; x++) {
       const i = (y * width + x) * 4;
       const cell = skyline[y * width + x];
       if (cell) {
         let color: number[] | null = null;
-        if (cell === WINDOW && dark && hash(x * 31.7 + y * 7.3) > 0.8) color = windowLight;
+        if (cell === WINDOW && dark) color = windowLight;
         if (cell === BEACON && dark && blink) color = beaconLight;
         // Buildings are drawn in the page colour, so the glow behind
         // the canvas never shines through them.
@@ -77,19 +91,22 @@ export function paintSky(
       }
       let tone = left + (right - left) * (x % 12) / 12;
 
-      const phase = columns[x + Math.floor(v * height * 0.3)];
-      if (rain && phase >= 0 && (phase + v * 1.6 + t * 0.9) % 1 > 0.86) tone = 0.9;
+      if (rain) {
+        const phase = columns[x + rainOffset];
+        if (phase >= 0 && (phase + v * 1.6 + t * 0.9) % 1 > 0.86) tone = 0.9;
+      }
       if (scene === "snow") {
-        const sway = Math.round(Math.sin(t * 0.8 + y * 0.15) * 1.2);
-        const fall = Math.floor(y - t * 6 - hash(x + sway) * 400);
+        const fall = Math.floor(y - t * 6 - snowOffsets[x + sway + 1]);
         if (hash((x + sway) * 92.1 + fall * 13.7) > 0.992) tone = 1;
       }
-      if (scene === "night" && v > 0.45 && hash(y * width + x) > 0.995) {
+      if (scene === "night" && v > 0.45 && stars[y * width + x]) {
         tone = Math.max(tone, 0.6 + 0.4 * Math.sin(t * 1.3 + x + y));
       }
 
-      const threshold = (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
-      const ink = Math.min(4, Math.floor(Math.min(1, tone) ** 0.75 * 4 + threshold));
+      const levels = cutoffs[row + (x % 4)];
+      const ink = tone < levels[1]
+        ? (tone < levels[0] ? 0 : 1)
+        : (tone < levels[2] ? 2 : tone < levels[3] ? 3 : 4);
       const color = palette[ink];
       data[i] = color[0];
       data[i + 1] = color[1];

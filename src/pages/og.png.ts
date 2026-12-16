@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import { isDark, skyAt, type Scene } from "@/lib/sky";
 import { buildSkyline } from "@/lib/skyline";
-import { paintSky, rainColumns } from "@/lib/skyPixels";
+import { paintSky, prepareSky } from "@/lib/skyPixels";
 import { createHash } from "node:crypto";
 import { previewWeather } from "@/lib/weather";
 
@@ -16,7 +16,7 @@ function render(scene: Scene, dark: boolean) {
   const pixels = sky.getContext("2d");
   const frame = pixels.createImageData(sky.width, sky.height);
   const skyline = buildSkyline(sky.width, sky.height, 0.9);
-  paintSky(frame, skyline, rainColumns(sky.width, sky.height), scene, dark, 14);
+  paintSky(frame, skyline, prepareSky(sky.width, sky.height), scene, dark, 14);
   pixels.putImageData(frame, 0, 0);
 
   const card = createCanvas(1200, 630);

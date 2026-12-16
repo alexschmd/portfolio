@@ -40,7 +40,7 @@ const icons = tags.map((tag) => {
           class="tech-icon inline-flex h-3.5 w-3.5 items-center justify-center"
         >
           {src ? (
-            <img src={src} alt="" loading="lazy" class="h-full w-full object-contain" />
+            <img src={src} alt="" width="14" height="14" decoding="async" loading="lazy" class="h-full w-full object-contain" />
           ) : (
             <span class="text-[11px] text-muted">{tag}</span>
           )}

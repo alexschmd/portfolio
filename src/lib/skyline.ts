@@ -115,5 +115,11 @@ export function buildSkyline(width: number, height: number, spread: number) {
     block++;
   }
 
+  // Decide once which windows light up after dark.
+  for (let i = 0; i < mask.length; i++) {
+    if (mask[i] === WINDOW && hash((i % width) * 31.7 + Math.floor(i / width) * 7.3) <= 0.8) {
+      mask[i] = SOLID;
+    }
+  }
   return mask;
 }

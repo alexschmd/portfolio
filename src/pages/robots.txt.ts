@@ -1,5 +1,7 @@
 import type { APIRoute } from "astro";
 
+export const prerender = true;
+
 const getRobotsTxt = (sitemapUrl: URL) =>
   `User-agent: *\nAllow: /\nSitemap: ${sitemapUrl.href}\n`;
 

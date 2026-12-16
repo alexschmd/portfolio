@@ -56,7 +56,7 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
 <script>
   import { scenes, skyAt, isDark, condition, type Weather } from "../lib/sky";
   import { buildSkyline, hash } from "../lib/skyline";
-  import { beaconLight, makePalette, paintSky, rainColumns } from "../lib/skyPixels";
+  import { beaconLight, makePalette, paintSky, prepareSky } from "../lib/skyPixels";
 
   const CELL = 3;
 
@@ -83,9 +83,9 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
       let blend: { from: number[][]; to: number[][]; start: number } | undefined;
       let frame: ImageData | undefined;
       let skyline = new Uint8Array(0);
-      let columns: number[] = [];
+      let layers: ReturnType<typeof prepareSky>;
       let visible = false;
-      let timer: number | undefined;
+      let animation = 0;
 
       const draw = () => {
         if (!frame) return;
@@ -97,7 +97,7 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
           if (k === 1) blend = undefined;
         }
         const t = motion.matches ? 14 : performance.now() / 1000;
-        paintSky(frame, skyline, columns, scene, dark, t, palette);
+        paintSky(frame, skyline, layers, scene, dark, t, palette);
         const { data, width, height } = frame;
         if (!motion.matches) drawTraffic(data, width, height, t);
         ctx.putImageData(frame, 0, 0);
@@ -171,13 +171,23 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
       };
 
       const refresh = () => {
-        clearInterval(timer);
+        cancelAnimationFrame(animation);
         if (document.hidden || !visible) return;
         draw();
         if (motion.matches) return;
         // Slow clouds need fewer frames than falling rain or snow.
         const precipitation = scene === "rain" || scene === "storm" || scene === "snow";
-        timer = window.setInterval(draw, 1000 / (precipitation ? 24 : 12));
+        const interval = 1000 / (precipitation ? 24 : 12);
+        let last = performance.now();
+        const tick = (now: number) => {
+          const elapsed = now - last;
+          if (elapsed >= interval) {
+            last = now - (elapsed % interval);
+            draw();
+          }
+          animation = requestAnimationFrame(tick);
+        };
+        animation = requestAnimationFrame(tick);
       };
       const updateScene = () => {
         const now = Date.now();
@@ -218,11 +228,14 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
       const poll = window.setInterval(load, 600_000);
       const clock = window.setInterval(updateScene, 60_000);
       const resize = new ResizeObserver(() => {
-        canvas.width = Math.max(1, Math.ceil(this.clientWidth / CELL));
-        canvas.height = Math.max(1, Math.ceil(this.clientHeight / CELL));
+        const width = Math.max(1, Math.ceil(this.clientWidth / CELL));
+        const height = Math.max(1, Math.ceil(this.clientHeight / CELL));
+        if (frame && width === canvas.width && height === canvas.height) return;
+        canvas.width = width;
+        canvas.height = height;
         frame = ctx.createImageData(canvas.width, canvas.height);
         skyline = buildSkyline(canvas.width, canvas.height, Math.min(1, this.clientWidth / 1000));
-        columns = rainColumns(canvas.width, canvas.height);
+        layers = prepareSky(canvas.width, canvas.height);
         refresh();
         // The first real frame fades in over the placeholder.
         this.setAttribute("data-ready", "");
@@ -236,7 +249,7 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
       document.addEventListener("visibilitychange", refresh);
       motion.addEventListener("change", refresh);
       this.cleanup = () => {
-        clearInterval(timer);
+        cancelAnimationFrame(animation);
         controller.abort();
         clearInterval(poll);
         clearInterval(clock);

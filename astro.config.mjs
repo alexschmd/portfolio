@@ -6,6 +6,7 @@ import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   output: "server",
+  build: { inlineStylesheets: "always" },
   site: "https://schmidalex.de",
   integrations: [sitemap()],
   // Former subpages now live as sections on the start page.

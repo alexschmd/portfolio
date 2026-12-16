@@ -1,6 +1,7 @@
 ---
 import { cn } from "../lib/utils";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import geistMono from "@fontsource/geist-mono/files/geist-mono-latin-400-normal.woff2?url";
 import "../styles/global.css";
 
 interface Props {
@@ -35,6 +36,7 @@ const canonicalUrl = Astro.site
     <meta name="color-scheme" content="dark" />
     <!-- Fonts load right away, so text never swaps fonts while it fades in. -->
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="description" content={description} />
