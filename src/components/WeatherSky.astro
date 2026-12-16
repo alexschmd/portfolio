@@ -1,0 +1,261 @@
+<weather-sky aria-hidden="true"><canvas></canvas></weather-sky>
+
+<style>
+  weather-sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--sky-height);
+    pointer-events: none;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+</style>
+
+<script>
+  import { scenes, skyAt, isDark, condition, type Weather, type Scene } from "../lib/sky";
+  import { buildSkyline, hash, SOLID, WINDOW, BEACON } from "../lib/skyline";
+
+  const CELL = 3;
+  const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const windowLight = [242, 201, 138];
+  const beaconLight = [255, 77, 61];
+
+  function makePalette(scene: Scene) {
+    return [0, ...scenes[scene].colors].map((rgb) => [rgb >> 16, (rgb >> 8) & 255, rgb & 255]);
+  }
+
+  // Smooth value noise for the drifting cloud layer.
+  function noise(x: number, y: number) {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const key = ix + iy * 997;
+    const smooth = (v: number) => v * v * (3 - 2 * v);
+    const u = smooth(x - ix), v = smooth(y - iy);
+    const row = (n: number) => hash(n) * (1 - u) + hash(n + 1) * u;
+    return row(key) * (1 - v) + row(key + 997) * v;
+  }
+
+  class WeatherSky extends HTMLElement {
+    cleanup?: () => void;
+
+    connectedCallback() {
+      const canvas = this.querySelector("canvas")!;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      let weather: Weather | undefined;
+      let scene = skyAt(Date.now());
+      let dark = isDark(Date.now());
+      let palette = makePalette(scene);
+      let frame: ImageData | undefined;
+      let skyline = new Uint8Array(0);
+      let columns: number[] = [];
+      let visible = false;
+      let timer: number | undefined;
+
+      const draw = () => {
+        if (!frame) return;
+        const sky = scenes[scene];
+        const { width, height, data } = frame;
+        const t = motion.matches ? 14 : performance.now() / 1000;
+        const rain = scene === "rain" || scene === "storm";
+        // Lightning: a short flash every few seconds during storms.
+        const flash = scene === "storm" && t % 7 < 0.12 ? 0.35 : 0;
+        const blink = Math.sin(t * 3) > 0.2;
+
+        for (let y = 0; y < height; y++) {
+          const v = 1 - y / height;
+          let left = 0, right = 0;
+          for (let x = 0; x < width; x++) {
+            const i = (y * width + x) * 4;
+            const cell = skyline[y * width + x];
+            if (cell) {
+              let color: number[] | null = null;
+              if (cell === WINDOW && dark && hash(x * 31.7 + y * 7.3) > 0.8) color = windowLight;
+              if (cell === BEACON && dark && blink) color = beaconLight;
+              data[i] = color?.[0] ?? 0;
+              data[i + 1] = color?.[1] ?? 0;
+              data[i + 2] = color?.[2] ?? 0;
+              data[i + 3] = color ? 255 : 0;
+              continue;
+            }
+
+            if (x % 12 === 0) {
+              const u = (x + 12) / height + t * 0.022 * sky.wind;
+              const warp = noise(u * 0.7, v * 1.3 + t * 0.01 * sky.wind);
+              left = right;
+              const cloud = noise(u + warp, v * 2 + warp) * 0.65
+                + noise(u * 3 + warp, v * 5) * 0.24 + noise(u * 9, v * 16) * 0.11;
+              const haze = Math.max(0, Math.min(1, (cloud - 0.3) * 2.6));
+              const dx = (x + 12 - width * sky.sun) / height / 2;
+              const light = sky.glow * Math.exp(-sky.spread * (dx * dx + (v - sky.height) ** 2));
+              // The sky brightens a little towards the horizon, like city light on clouds.
+              const horizon = 0.12 * (1 - v) * (dark ? 1 : 0.5);
+              right = (sky.base + 0.7 * light + horizon) * (0.55 + 0.51 * haze) + flash;
+              if (!x) left = right;
+            }
+            let tone = left + (right - left) * (x % 12) / 12;
+
+            const phase = columns[x + Math.floor(v * height * 0.3)];
+            if (rain && phase >= 0 && (phase + v * 1.6 + t * 0.9) % 1 > 0.86) tone = 0.9;
+            if (scene === "snow") {
+              const sway = Math.round(Math.sin(t * 0.8 + y * 0.15) * 1.2);
+              const fall = Math.floor(y - t * 6 - hash(x + sway) * 400);
+              if (hash((x + sway) * 92.1 + fall * 13.7) > 0.992) tone = 1;
+            }
+            if (scene === "night" && v > 0.45 && hash(y * width + x) > 0.995) {
+              tone = Math.max(tone, 0.6 + 0.4 * Math.sin(t * 1.3 + x + y));
+            }
+
+            const threshold = (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+            const ink = Math.min(4, Math.floor(Math.min(1, tone) ** 0.75 * 4 + threshold));
+            const color = palette[ink];
+            data[i] = color[0];
+            data[i + 1] = color[1];
+            data[i + 2] = color[2];
+            data[i + 3] = ink === 0 ? 0 : 255;
+          }
+        }
+        if (!motion.matches) drawTraffic(data, width, height, t);
+        ctx.putImageData(frame, 0, 0);
+      };
+
+      // Occasional planes and birds crossing the sky in front of the clouds.
+      // Seconds between appearances, seconds on screen, share of slots left empty.
+      const PLANE_EVERY = 45, PLANE_DURATION = 24, PLANE_SKIP = 0.3;
+      const BIRDS_EVERY = 60, BIRDS_DURATION = 30, BIRDS_SKIP = 0.4;
+      const drawTraffic = (data: Uint8ClampedArray, width: number, height: number, t: number) => {
+        const put = (x: number, y: number, color: number[] | null) => {
+          if (x < 0 || y < 0 || x >= width || y >= height) return;
+          const k = y * width + x;
+          if (skyline[k]) return;
+          data[k * 4] = color?.[0] ?? 0;
+          data[k * 4 + 1] = color?.[1] ?? 0;
+          data[k * 4 + 2] = color?.[2] ?? 0;
+          data[k * 4 + 3] = color ? 255 : 0;
+        };
+
+        // A plane every 45 seconds or so, most of the time.
+        const flight = Math.floor(t / PLANE_EVERY);
+        const airborne = t - flight * PLANE_EVERY;
+        if (hash(flight * 3.7) >= PLANE_SKIP && airborne < PLANE_DURATION) {
+          const dir = hash(flight * 5.1) > 0.5 ? 1 : -1;
+          const travel = (airborne / PLANE_DURATION) * (width + 40);
+          const px = Math.round(dir > 0 ? travel - 20 : width + 20 - travel);
+          const py = Math.round(height * (0.08 + 0.2 * hash(flight * 9.3)));
+          const contrail = !dark && (scene === "clear" || scene === "dusk");
+          if (contrail) {
+            for (let d = 4; d < 70; d++) {
+              if (hash(d * 13.1 + flight) > d / 70) put(px - dir * d, py + 1, palette[4]);
+            }
+          }
+          // Side view: tail fin, fuselage, swept wing. At night the body catches
+          // a little city light so it stays visible against the dark sky.
+          const body = dark ? palette[3].map((c, j) => Math.round(c + (palette[4][j] - c) * 0.2)) : null;
+          put(px - dir * 5, py - 1, body);
+          put(px - dir * 5, py, body);
+          put(px - dir * 4, py, body);
+          for (let dx = -5; dx <= 4; dx++) put(px + dir * dx, py + 1, body);
+          for (let dx = -2; dx <= 1; dx++) put(px + dir * dx, py + 2, body);
+          put(px - dir * 2, py + 3, body);
+          if (dark) {
+            if (Math.sin(t * 6) > 0) put(px, py + 1, beaconLight);
+            if (t % 1.2 < 0.1) put(px - dir * 5, py + 1, [255, 255, 255]);
+            put(px + dir, py + 2, [120, 220, 140]);
+          }
+        }
+
+        // Small flocks of birds during the day.
+        const flockTime = t + 20;
+        const flock = Math.floor(flockTime / BIRDS_EVERY);
+        const flying = flockTime - flock * BIRDS_EVERY;
+        const calm = scene === "clear" || scene === "cloudy" || scene === "dusk";
+        if (!dark && calm && hash(flock * 2.3) >= BIRDS_SKIP && flying < BIRDS_DURATION) {
+          const dir = hash(flock * 4.9) > 0.5 ? 1 : -1;
+          const travel = (flying / BIRDS_DURATION) * (width + 60);
+          const lead = dir > 0 ? travel - 30 : width + 30 - travel;
+          const base = height * (0.25 + 0.2 * hash(flock * 6.1));
+          const size = 3 + Math.floor(hash(flock * 8.3) * 3);
+          for (let k = 0; k < size; k++) {
+            const bx = Math.round(lead - dir * k * 5);
+            const by = Math.round(base + (k % 2) * 3 + k + Math.sin(t * 2 + k) * 0.8);
+            const wingsUp = Math.sin(t * 9 + k * 1.7) > 0;
+            put(bx, by + 1, null);
+            put(bx - 1, by + (wingsUp ? 0 : 1), null);
+            put(bx + 1, by + (wingsUp ? 0 : 1), null);
+          }
+        }
+      };
+
+      const refresh = () => {
+        clearInterval(timer);
+        draw();
+        if (visible && !motion.matches) timer = window.setInterval(draw, 1000 / 24);
+      };
+      const updateScene = () => {
+        const now = Date.now();
+        const next = skyAt(now, weather);
+        const nextDark = isDark(now, weather);
+        if (next === scene && nextDark === dark) return;
+        scene = next;
+        dark = nextDark;
+        palette = makePalette(scene);
+        refresh();
+      };
+      const controller = new AbortController();
+      const load = async () => {
+        try {
+          const result = await fetch("/weather.json", { signal: controller.signal });
+          if (!result.ok) return;
+          const data: Weather = await result.json();
+          if (controller.signal.aborted) return;
+          weather = data;
+          const label = document.getElementById("weather");
+          if (label) {
+            label.hidden = false;
+            label.textContent = Math.round(data.temperature) + " °C, " + condition(data.code);
+          }
+          updateScene();
+        } catch {
+          // Keep the last available weather during network interruptions.
+        }
+      };
+      void load();
+      const poll = window.setInterval(load, 600_000);
+      const clock = window.setInterval(updateScene, 60_000);
+      const resize = new ResizeObserver(() => {
+        canvas.width = Math.max(1, Math.ceil(this.clientWidth / CELL));
+        canvas.height = Math.max(1, Math.ceil(this.clientHeight / CELL));
+        frame = ctx.createImageData(canvas.width, canvas.height);
+        skyline = buildSkyline(canvas.width, canvas.height, Math.min(1, this.clientWidth / 1000));
+        columns = Array.from({ length: canvas.width + canvas.height }, (_, i) =>
+          hash(i) > 0.72 ? hash(i + 971) : -1);
+        refresh();
+      });
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        refresh();
+      });
+      resize.observe(this);
+      observer.observe(this);
+      motion.addEventListener("change", refresh);
+      this.cleanup = () => {
+        clearInterval(timer);
+        controller.abort();
+        clearInterval(poll);
+        clearInterval(clock);
+        resize.disconnect();
+        observer.disconnect();
+        motion.removeEventListener("change", refresh);
+      };
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+  customElements.define("weather-sky", WeatherSky);
+</script>
