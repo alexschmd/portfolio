@@ -6,7 +6,7 @@ date: "2025-10-28"
 tags: ["TanStack Start", "React", "TypeScript", "Tailwind CSS", "Drizzle ORM", "PostgreSQL"]
 liveUrl: "https://stgeorg.app"
 repoUrl: "https://github.com/alexschmd/stgeorg-app"
-draft: false
+draft: true
 ---
 
 ## Überblick

@@ -1,7 +1,14 @@
 ---
+import { getPublishedProjects } from "@/lib/projects";
+
 // Projects no longer have their own pages; they unfold on the start page.
+// Hidden or unknown projects lead to the project list instead.
 export const prerender = false;
 
-const slug = encodeURIComponent(Astro.params.slug ?? "");
-return Astro.redirect(`/#projekt-${slug}`, 301);
+const slug = Astro.params.slug ?? "";
+const projects = await getPublishedProjects();
+const target = projects.some((project) => project.id === slug)
+  ? `/#projekt-${encodeURIComponent(slug)}`
+  : "/#projekte";
+return Astro.redirect(target, 301);
 ---

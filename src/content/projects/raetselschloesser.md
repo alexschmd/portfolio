@@ -6,7 +6,7 @@ date: "2025-02-18"
 tags: ["Next.js", "shadcn", "zod", "Tailwind CSS"]
 liveUrl: "https://schloss.schmidalex.de"
 repoUrl: "https://github.com/alexschmd/fahrradschloss"
-draft: false
+draft: true
 ---
 
 ## Überblick

@@ -6,7 +6,7 @@ date: "2024-02-24"
 tags: ["HTML", "CSS", "JavaScript"]
 liveUrl: "https://dvd.schmidalex.de"
 repoUrl: "https://github.com/alexschmd/dvdlogo"
-draft: false
+draft: true
 ---
 
 Ein kleines Nostalgie-Projekt, inspiriert von den klassischen DVD-Playern: Das bekannte DVD-Logo bewegt sich über den Bildschirm, prallt an den Bildschirmrändern ab und ändert bei jedem Aufprall zufällig seine Farbe. Jede Kollison wird zusätzlich mit einem "Bumm Bumm" unterstrichen.
