@@ -8,6 +8,11 @@ export default defineConfig({
   output: "server",
   site: "https://schmidalex.de",
   integrations: [sitemap()],
+  // Former subpages now live as sections on the start page.
+  redirects: {
+    "/about": "/#werdegang",
+    "/projects": "/#projekte",
+  },
   adapter: node({
     mode: "standalone",
   }),
