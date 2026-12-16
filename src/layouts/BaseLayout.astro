@@ -9,6 +9,8 @@ import { ArrowLeftIcon } from "@lucide/astro";
 interface Props {
   title: string;
   description: string;
+  /** Accent colour for this page, e.g. matching the sky in the header. */
+  accent?: string;
   classNames?: {
     html?: string;
     body?: string;
@@ -31,6 +33,7 @@ const defaultBackToLink: Props["backToLink"] = {
 const {
   title,
   description,
+  accent,
   classNames,
   backToLink = defaultBackToLink,
 } = Astro.props;
@@ -43,7 +46,7 @@ const canonicalUrl = Astro.site
 <html
   lang="de"
   class={cn("h-full bg-void", classNames?.html)}
-  style="view-transition-name:root"
+  style={`view-transition-name:root${accent ? `;--color-accent:${accent}` : ""}`}
 >
   <head>
     <ClientRouter />

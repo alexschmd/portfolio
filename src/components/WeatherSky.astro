@@ -266,6 +266,8 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
         }
         scene = next;
         dark = nextDark;
+        // Links and highlights follow the sky.
+        document.documentElement.style.setProperty("--color-accent", scenes[scene].accent);
         refresh();
       };
       const controller = new AbortController();

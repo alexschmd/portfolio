@@ -5,7 +5,7 @@ import IndexLinkItem from "@/components/IndexLinkItem.astro";
 import ProjectRow from "@/components/ProjectRow.astro";
 import SocialLinks from "@/components/SocialLinks.astro";
 import { getPublishedProjects } from "@/lib/projects";
-import { condition } from "@/lib/sky";
+import { condition, scenes, skyAt } from "@/lib/sky";
 import { weatherWithin } from "@/lib/weather";
 
 const siteTitle = "Alexander Schmid";
@@ -20,6 +20,7 @@ const weather = await weatherWithin(300);
 const weatherLabel = weather
   ? `${Math.round(weather.temperature)} °C, ${condition(weather.code)}`
   : undefined;
+const { accent } = scenes[skyAt(Date.now(), weather)];
 const localTime = new Intl.DateTimeFormat("de-DE", {
   timeZone: "Europe/Berlin",
   hour: "2-digit",
@@ -32,7 +33,7 @@ const projectsByYear = Object.entries(
 ).sort(([a], [b]) => (Number(b) || 0) - (Number(a) || 0));
 ---
 
-<BaseLayout title={siteTitle} description={description}>
+<BaseLayout title={siteTitle} description={description} accent={accent}>
   <WeatherSky weather={weather} />
   <div class="relative mx-auto w-full max-w-[640px] px-5">
     <div class="absolute inset-x-5 top-6 flex flex-wrap items-center gap-x-4 font-mono text-xs text-text [text-shadow:0_1px_4px_#0a0b0c]">
