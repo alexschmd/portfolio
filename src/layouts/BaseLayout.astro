@@ -4,7 +4,6 @@ import "@fontsource-variable/inter";
 import "../styles/global.css";
 import { ClientRouter } from "astro:transitions";
 import { ArrowLeftIcon } from "@lucide/astro";
-import SocialLinks from "@/components/SocialLinks.astro";
 
 
 interface Props {
@@ -95,23 +94,29 @@ const canonicalUrl = Astro.site
       }
       <footer
         class={cn(
-          "[--space:--spacing(6)] sm:[--space:--spacing(10)]",
-          "border-t border-white/5 pt-(--space) pb-[max(var(--space),env(safe-area-inset-bottom))]",
+          "mx-auto w-full max-w-[640px] px-5 pb-[max(2rem,env(safe-area-inset-bottom))]",
           classNames?.footer,
         )}
       >
-        <div class="container mx-auto px-4">
-          <SocialLinks
-            class="w-full justify-center gap-x-1"
-            linkClass="min-h-11 min-w-11 rounded-md"
-          />
-          <div class="flex w-full items-center justify-center text-sm pt-3">
-            <span class="text-muted"
-              >@{new Date().getFullYear()} Alexander Schmid</span
-            >
-          </div>
+        <div class="flex items-center justify-between gap-4 border-t border-white/[0.06] pt-8 text-[13px] text-muted">
+          <span>© {new Date().getFullYear()} Alexander Schmid</span>
+          <button
+            type="button"
+            data-scroll-top
+            class="cursor-pointer transition-colors duration-200 hover:text-accent focus-visible:text-accent focus-visible:outline-none"
+          >
+            Nach oben
+          </button>
         </div>
       </footer>
     </main>
+    <script>
+      // Scrolls back up without putting a #top into the address bar.
+      document.addEventListener("click", (event) => {
+        if (!(event.target as Element).closest?.("[data-scroll-top]")) return;
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      });
+    </script>
   </body>
 </html>
