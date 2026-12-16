@@ -250,9 +250,12 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
 
       const refresh = () => {
         clearInterval(timer);
-        if (document.hidden) return;
+        if (document.hidden || !visible) return;
         draw();
-        if (visible && !motion.matches) timer = window.setInterval(draw, 1000 / 24);
+        if (motion.matches) return;
+        // Slow clouds need fewer frames than falling rain or snow.
+        const precipitation = scene === "rain" || scene === "storm" || scene === "snow";
+        timer = window.setInterval(draw, 1000 / (precipitation ? 24 : 12));
       };
       const updateScene = () => {
         const now = Date.now();
