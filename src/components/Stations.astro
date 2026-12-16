@@ -1,0 +1,115 @@
+---
+export type Station = {
+  /** "JJJJ-MM" */
+  start: string;
+  /** "JJJJ-MM", leer für heute */
+  end?: string;
+  title: string;
+  place: string;
+  placeUrl: string;
+  city: string;
+  note: string;
+};
+
+interface Props {
+  stations: Station[];
+}
+
+const { stations } = Astro.props;
+
+const monthYear = new Intl.DateTimeFormat("de-DE", { month: "short", year: "numeric", timeZone: "UTC" });
+
+const toDate = (value: string) => {
+  const [year, month] = value.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, 1));
+};
+
+const formatMonth = (date: Date) => monthYear.format(date).replace(".", "");
+
+const formatDuration = (from: Date, to: Date) => {
+  const total = Math.max(0, (to.getUTCFullYear() - from.getUTCFullYear()) * 12 + to.getUTCMonth() - from.getUTCMonth());
+  if (total === 0) return "seit kurzem";
+  const years = Math.floor(total / 12);
+  const months = total % 12;
+  const parts: string[] = [];
+  if (years > 0) parts.push(`${years} ${years === 1 ? "Jahr" : "Jahre"}`);
+  if (months > 0) parts.push(`${months} ${months === 1 ? "Monat" : "Monate"}`);
+  return parts.join(" ");
+};
+
+const now = new Date();
+const items = stations.map((station) => {
+  const start = toDate(station.start);
+  const end = station.end ? toDate(station.end) : null;
+  return {
+    ...station,
+    current: !end,
+    range: `${formatMonth(start)} – ${end ? formatMonth(end) : "heute"}`,
+    duration: formatDuration(start, end ?? now),
+  };
+});
+---
+
+<ol>
+  {
+    items.map((station) => (
+      <li class="group/stop relative pb-7 pl-7 last:pb-0">
+        <span aria-hidden="true" class="absolute bottom-[-0.3rem] left-[4px] top-[0.3rem] w-px bg-white/10 group-last/stop:hidden" />
+        <span
+          aria-hidden="true"
+          class:list={[
+            "absolute left-0 top-[0.3rem] h-[9px] w-[9px] rounded-full shadow-[0_0_0_4px_var(--color-void)]",
+            station.current ? "bg-accent" : "border border-white/25 bg-void",
+          ]}
+        />
+        {station.current ? (
+          <>
+            <p class="sr-only">
+              {station.range}, {station.duration}
+            </p>
+            <div aria-hidden="true" class="h-5 overflow-hidden text-[13px] leading-5 tabular-nums text-muted">
+              <div class="station-time">
+                <span class="block h-5">{station.range}</span>
+                <span class="block h-5">{station.duration}</span>
+              </div>
+            </div>
+          </>
+        ) : (
+          <p class="text-[13px] leading-5 tabular-nums text-muted">{station.range}</p>
+        )}
+        <p class="mt-0.5 text-[15px] text-text">{station.title}</p>
+        <p class="mt-0.5 text-[14px] text-subtle">
+          <a href={station.placeUrl} target="_blank" rel="noopener noreferrer" class="text-link">{station.place}</a>, {station.city}
+        </p>
+        <p class="mt-1 max-w-[46ch] text-[13px] leading-[1.6] text-muted">{station.note}</p>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .station-time {
+    animation: station-time 10s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+  }
+
+  @keyframes station-time {
+    0%,
+    43% {
+      transform: translateY(0);
+    }
+    46%,
+    92% {
+      transform: translateY(-1.25rem);
+    }
+    95%,
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .station-time {
+      animation: none;
+    }
+  }
+</style>

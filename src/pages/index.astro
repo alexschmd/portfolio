@@ -1,4 +1,5 @@
 ---
+import Stations, { type Station } from "@/components/Stations.astro";
 import SkyHeader from "@/components/SkyHeader.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import IndexLinkItem from "@/components/IndexLinkItem.astro";
@@ -13,6 +14,34 @@ const description =
 
 const projects = await getPublishedProjects();
 const sky = await skyContext();
+
+const stations: Station[] = [
+  {
+    start: "2023-09",
+    title: "Informatik Oberinspektoranwärter",
+    place: "IT.NRW",
+    placeUrl: "https://www.it.nrw/",
+    city: "Düsseldorf",
+    note: "Anwendungen für die Landesverwaltung Nordrhein-Westfalen mit SAPUI5 und ABAP",
+  },
+  {
+    start: "2023-09",
+    title: "Verwaltungsinformatik, E-Government (B.Sc.)",
+    place: "Hochschule Rhein-Waal",
+    placeUrl: "https://www.hochschule-rhein-waal.de/",
+    city: "Kamp-Lintfort",
+    note: "Duales Studium: Informatik zusammen mit Verwaltung, Recht und Wirtschaft",
+  },
+  {
+    start: "2015-08",
+    end: "2023-06",
+    title: "Abitur",
+    place: "Maria-Wächtler-Gymnasium",
+    placeUrl: "https://www.mwg-essen.de/",
+    city: "Essen",
+    note: "Noch vor dem Abitur habe ich angefangen, eigene Projekte zu bauen",
+  },
+];
 const projectsByYear = Object.entries(
   Object.groupBy(projects, (project) =>
     project.data.date ? String(project.data.date.getFullYear()) : "Ohne Datum",
@@ -37,24 +66,7 @@ const projectsByYear = Object.entries(
 
     <section class="mt-16">
       <IndexLinkItem id="werdegang" label="Werdegang" style="animation-delay: 80ms;">
-        <div class="flex flex-col gap-4 text-[15px] leading-[1.7] text-subtle">
-          <p>
-            Seit September 2023 bin ich Informatik Oberinspektoranwärter bei{" "}
-            <a href="https://www.it.nrw/" target="_blank" rel="noopener noreferrer" class="text-link">IT.NRW</a>.
-            Im SAP-CC in Düsseldorf entwickle ich dort mit SAPUI5 und ABAP
-            Anwendungen für die Landesverwaltung Nordrhein-Westfalen.
-          </p>
-          <p>
-            Parallel studiere ich dual Verwaltungsinformatik an der{" "}
-            <a href="https://www.hochschule-rhein-waal.de/" target="_blank" rel="noopener noreferrer" class="text-link">Hochschule Rhein-Waal</a>{" "}
-            und verbinde dabei Informatik mit Verwaltung, Recht und Wirtschaft.
-          </p>
-          <p>
-            Mein Abitur habe ich 2023 am{" "}
-            <a href="https://www.mwg-essen.de/" target="_blank" rel="noopener noreferrer" class="text-link">Maria-Wächtler-Gymnasium</a>{" "}
-            in Essen gemacht. Schon dort habe ich angefangen, eigene Projekte zu bauen.
-          </p>
-        </div>
+        <Stations stations={stations} />
       </IndexLinkItem>
     </section>
 
