@@ -10,7 +10,7 @@ import { skyContext } from "@/lib/skyContext";
 
 const siteTitle = "Alexander Schmid";
 const description =
-  "Mein Portfolio gibt dir einen kleinen Einblick in meine bisherigen Projekte, Erfahrung und Werdegang.";
+  "Alexander Schmid – meine Apps, mein duales Studium und meine Arbeit bei IT.NRW.";
 
 const projects = await getPublishedProjects();
 const sky = skyContext();
@@ -52,15 +52,16 @@ const projectsByYear = Object.entries(
 <BaseLayout title={siteTitle} description={description} accent={sky.accent}>
   <SkyHeader {...sky} />
   <div class="relative mx-auto w-full max-w-[640px] px-5">
-    <header class="pt-[calc(var(--sky-height)+2.25rem)] animate-enter sm:pt-[calc(var(--sky-height)+3rem)]">
-      <div class="flex items-center justify-between gap-4">
-        <h1 class="text-[32px] font-semibold tracking-[-0.025em] text-text sm:text-[34px]">Alexander Schmid</h1>
-        <SocialLinks class="-mr-2 gap-0.5" linkClass="h-8 w-8 rounded-md hover:bg-white/[0.06]" size={16} />
+    <header class="pt-[calc(var(--sky-height)+2.25rem)] sm:pt-[calc(var(--sky-height)+3rem)]">
+      <div class="flex items-center gap-2 sm:gap-5">
+        <h1 class="whitespace-nowrap text-[clamp(1.25rem,6.8vw,2.25rem)] leading-tight font-semibold tracking-[-0.045em]">Alexander Schmid</h1>
+        <SocialLinks class="max-[370px]:-mr-3" linkClass="size-8 sm:size-9 text-[#aaa9a5] hover:text-accent" size={17} />
       </div>
-      <p class="mt-4 text-[15px] leading-[1.7] text-subtle">
-        Ich bin Softwareentwickler. Wenn mich im Alltag irgendwas stört, baue
-        ich mir meistens einfach eine{" "}
-        <a href="#projekte" class="text-link">App</a> dafür.
+      <p class="mt-1 inline-flex items-center font-mono text-[14px] tracking-wide text-accent sm:text-[15px]">
+        <span class="typing-text">Softwareentwickler</span><span class="typing-cursor" aria-hidden="true"></span>
+      </p>
+      <p class="mt-4 max-w-[48ch] text-[16px] leading-[1.65] text-subtle sm:text-[17px]">
+        Wenn mich im Alltag etwas nervt, baue ich mir meistens eine <a href="#projekte" class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">App</a> dafür.
       </p>
     </header>
 

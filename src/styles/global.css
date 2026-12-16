@@ -37,7 +37,6 @@
     from {
       opacity: 0;
       transform: translateY(8px);
-      filter: blur(2px);
     }
   }
 }
@@ -80,8 +79,49 @@ html {
   outline-offset: 4px;
 }
 
+/* Subtle typewriter reveal for the header role line */
+.typing-text {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  width: calc(18ch + 0.45em);
+  animation: typing-reveal 1.05s steps(18, end) 0.15s both;
+}
+
+.typing-cursor {
+  display: inline-block;
+  width: 0.5ch;
+  height: 1.05em;
+  margin-left: 2px;
+  background-color: currentColor;
+  animation: typing-blink 1.25s steps(1, end) 1.3s infinite;
+}
+
+@keyframes typing-reveal {
+  from {
+    width: 0;
+  }
+  to {
+    width: calc(18ch + 0.45em);
+  }
+}
+
+@keyframes typing-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
 /* Finish entrance animations immediately so initially transparent content stays visible. */
 @media (prefers-reduced-motion: reduce) {
+  .typing-cursor {
+    display: none;
+  }
   *,
   *::before,
   *::after {

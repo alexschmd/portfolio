@@ -62,21 +62,19 @@ const items = stations.map((station) => {
             station.current ? "bg-accent" : "border border-white/25 bg-void",
           ]}
         />
-        {station.current ? (
-          <>
-            <p class="sr-only">
-              {station.range}, {station.duration}
-            </p>
-            <div aria-hidden="true" class="h-5 overflow-hidden text-[13px] leading-5 tabular-nums text-muted">
-              <div class="station-time">
-                <span class="block h-5">{station.range}</span>
-                <span class="block h-5">{station.duration}</span>
-              </div>
-            </div>
-          </>
-        ) : (
-          <p class="text-[13px] leading-5 tabular-nums text-muted">{station.range}</p>
-        )}
+        <button
+          type="button"
+          class="group/time block h-5 overflow-hidden text-left cursor-pointer text-[13px] leading-5 tabular-nums text-muted transition-colors hover:text-accent"
+          aria-pressed="false"
+          data-station-time
+          title="Zwischen Zeitraum und Dauer wechseln"
+        >
+          <span class="sr-only">{station.place} – Zeitraum und Dauer wechseln: </span>
+          <span aria-live="polite" class="block transition-transform duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] group-aria-pressed/time:-translate-y-1/2 motion-reduce:transition-none">
+            <span class="block h-5">{station.range}</span>
+            <span class="block h-5" aria-hidden="true">{station.duration}</span>
+          </span>
+        </button>
         <p class="mt-0.5 text-[15px] text-text">{station.title}</p>
         <p class="mt-0.5 text-[14px] text-subtle">
           <a href={station.placeUrl} target="_blank" rel="noopener noreferrer" class="text-link">{station.place}</a>, {station.city}
@@ -87,29 +85,14 @@ const items = stations.map((station) => {
   }
 </ol>
 
-<style>
-  .station-time {
-    animation: station-time 10s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+<script>
+  for (const button of document.querySelectorAll("[data-station-time]")) {
+    const [range, duration] = button.querySelectorAll<HTMLElement>("[aria-live] > span");
+    button.addEventListener("click", () => {
+      const showDuration = button.getAttribute("aria-pressed") !== "true";
+      button.setAttribute("aria-pressed", String(showDuration));
+      range.ariaHidden = String(showDuration);
+      duration.ariaHidden = String(!showDuration);
+    });
   }
-
-  @keyframes station-time {
-    0%,
-    43% {
-      transform: translateY(0);
-    }
-    46%,
-    92% {
-      transform: translateY(-1.25rem);
-    }
-    95%,
-    100% {
-      transform: translateY(0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .station-time {
-      animation: none;
-    }
-  }
-</style>
+</script>
