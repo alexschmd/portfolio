@@ -14,7 +14,7 @@ const { href, id, label, actionText = "Alle anzeigen", style } = Astro.props;
 
 <div id={id} class="group scroll-mt-8 opacity-0 animate-fade-in-up" style={style}>
   <div class="flex w-full items-center justify-between gap-4">
-    <h2 class="shrink-0 font-mono text-xs text-muted">{label}</h2>
+    <h2 class="shrink-0 text-[13px] font-medium text-text">{label}</h2>
     {
       href && (
         <a
@@ -27,7 +27,7 @@ const { href, id, label, actionText = "Alle anzeigen", style } = Astro.props;
       )
     }
   </div>
-  <div class="mt-5">
+  <div class="mt-6">
     <slot />
   </div>
 </div>

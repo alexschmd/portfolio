@@ -4,8 +4,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import IndexLinkItem from "@/components/IndexLinkItem.astro";
 import ProjectRow from "@/components/ProjectRow.astro";
 import SocialLinks from "@/components/SocialLinks.astro";
-import CareerLog from "@/components/CareerLog.astro";
-import { careerStops } from "@/lib/careerStops";
 import { getPublishedProjects } from "@/lib/projects";
 
 const siteTitle = "Alexander Schmid";
@@ -13,6 +11,7 @@ const description =
   "Mein Portfolio gibt dir einen kleinen Einblick in meine bisherigen Projekte, Erfahrung und Werdegang.";
 
 const projects = await getPublishedProjects();
+
 const projectsByYear = Object.entries(
   Object.groupBy(projects, (project) =>
     project.data.date ? String(project.data.date.getFullYear()) : "Ohne Datum",
@@ -28,34 +27,48 @@ const projectsByYear = Object.entries(
       <a id="weather" hidden href="https://open-meteo.com/" title="Wetterdaten von Open-Meteo"></a>
       <time id="local-time" class="tabular-nums"></time>
     </div>
-    <header class="pt-[calc(var(--sky-height)+1.5rem)] opacity-0 animate-fade-in-up" style="animation-delay: 0s;">
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <h1 class="text-3xl font-medium tracking-tight text-text sm:text-4xl">Alexander Schmid</h1>
-        <SocialLinks class="-ml-1 gap-0.5" linkClass="h-8 w-8 hover:bg-white/[0.06]" size={16} />
+    <header class="pt-[calc(var(--sky-height)+2.25rem)] opacity-0 animate-fade-in-up sm:pt-[calc(var(--sky-height)+3rem)]" style="animation-delay: 0s;">
+      <div class="flex items-center justify-between gap-4">
+        <h1 class="text-[32px] font-semibold tracking-[-0.025em] text-text sm:text-[34px]">Alexander Schmid</h1>
+        <SocialLinks class="-mr-2 gap-0.5" linkClass="h-8 w-8 rounded-xs hover:bg-white/[0.06]" size={16} />
       </div>
-      <p class="mt-2 font-mono text-xs text-muted">
-        <span class="text-accent">~/essen</span> IT.NRW, SAP-CC Düsseldorf
-      </p>
-      <p class="mt-6 text-[15px] leading-[1.7] text-subtle">
+      <p class="mt-4 text-[15px] leading-[1.7] text-subtle">
         Ich bin Softwareentwickler und baue <a href="#projekte" class="text-link">Web-Apps</a>{" "}
         mit minimalistischen Oberflächen. Neue Ideen probiere ich am liebsten
         direkt in kleinen Projekten aus.
       </p>
     </header>
 
-    <section class="mt-20">
-      <IndexLinkItem id="werdegang" label="Über mich" style="animation-delay: 0.1s;">
-        <CareerLog stops={careerStops} />
+    <section class="mt-16">
+      <IndexLinkItem id="werdegang" label="Werdegang" style="animation-delay: 0.1s;">
+        <div class="flex flex-col gap-4 text-[15px] leading-[1.7] text-subtle">
+          <p>
+            Seit September 2023 bin ich Informatik Oberinspektoranwärter bei{" "}
+            <a href="https://www.it.nrw/" target="_blank" rel="noopener noreferrer" class="text-link">IT.NRW</a>.
+            Im SAP-CC in Düsseldorf entwickle ich dort mit SAPUI5 und ABAP
+            Anwendungen für die Landesverwaltung Nordrhein-Westfalen.
+          </p>
+          <p>
+            Parallel studiere ich dual Verwaltungsinformatik an der{" "}
+            <a href="https://www.hochschule-rhein-waal.de/" target="_blank" rel="noopener noreferrer" class="text-link">Hochschule Rhein-Waal</a>{" "}
+            und verbinde dabei Informatik mit Verwaltung, Recht und Wirtschaft.
+          </p>
+          <p>
+            Mein Abitur habe ich 2023 am{" "}
+            <a href="https://www.mwg-essen.de/" target="_blank" rel="noopener noreferrer" class="text-link">Maria-Wächtler-Gymnasium</a>{" "}
+            in Essen gemacht. Schon dort habe ich angefangen, eigene Projekte zu bauen.
+          </p>
+        </div>
       </IndexLinkItem>
     </section>
 
-    <section class="mt-16 pb-20">
+    <section class="mt-16 pb-16">
       <IndexLinkItem id="projekte" label="Projekte" style="animation-delay: 0.3s;">
         <div class="flex flex-col gap-8">
           {
             projectsByYear.map(([year, items]) => (
               <section aria-label={`Projekte ${year}`}>
-                <h3 class="mb-1 font-mono text-xs text-muted/70">{year}</h3>
+                <h3 class="mb-1 text-[13px] text-muted">{year}</h3>
                 <ul>
                   {items!.map((project) => <ProjectRow project={project} />)}
                 </ul>
