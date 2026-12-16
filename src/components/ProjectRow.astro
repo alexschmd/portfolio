@@ -49,6 +49,7 @@ const repoLabel = repoHost === "github.com" ? "Code auf GitHub" : "Code ansehen"
 
     {
       (intro || liveUrl || repoUrl) && (
+        <div class="project-body">
         <div class="pb-5 text-[14px] leading-[1.7] text-subtle sm:pl-[11rem]">
           {intro && <p class="max-w-[52ch]">{intro}</p>}
           {(liveUrl || repoUrl) && (
@@ -66,29 +67,93 @@ const repoLabel = repoHost === "github.com" ? "Code auf GitHub" : "Code ansehen"
             </p>
           )}
         </div>
+        </div>
       )
     }
   </details>
 </li>
 
 <style>
-  /* Smooth open and close where the browser supports animating to auto height. */
-  .project {
-    interpolate-size: allow-keywords;
-  }
-  .project::details-content {
-    block-size: 0;
+  .project-body {
     overflow: hidden;
-    transition:
-      block-size 240ms cubic-bezier(0.32, 0.72, 0, 1),
-      content-visibility 240ms allow-discrete;
-  }
-  .project[open]::details-content {
-    block-size: auto;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .project::details-content {
-      transition: none;
-    }
   }
 </style>
+
+<script>
+  // Height plus a small fade and lift for the content. Opening eases out over
+  // 300ms, closing is quicker at 200ms. Every animation starts from where the
+  // element is right now, so a second click mid animation reverses smoothly.
+  const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+  const running = new WeakMap<HTMLElement, Animation[]>();
+
+  const toggle = (project: HTMLDetailsElement, open: boolean) => {
+    const body = project.querySelector<HTMLElement>(".project-body");
+    const inner = body?.firstElementChild as HTMLElement | null;
+    if (!body || !inner) {
+      project.open = open;
+      return;
+    }
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const startHeight = project.open ? body.getBoundingClientRect().height : 0;
+    const startOpacity = project.open ? Number(getComputedStyle(inner).opacity) : 0;
+    running.get(body)?.forEach((animation) => animation.cancel());
+
+    project.open = true;
+    const endHeight = open ? body.scrollHeight : 0;
+    const duration = open ? 300 : 200;
+
+    const animations = [
+      body.animate(
+        { height: [`${startHeight}px`, `${endHeight}px`] },
+        { duration: reduce ? 0 : duration, easing: EASE_OUT },
+      ),
+      inner.animate(
+        reduce
+          ? { opacity: [startOpacity, open ? 1 : 0] }
+          : {
+              opacity: [startOpacity, open ? 1 : 0],
+              transform: [`translateY(${open ? -4 : 0}px)`, `translateY(${open ? 0 : -4}px)`],
+              filter: [`blur(${open ? 2 : 0}px)`, `blur(${open ? 0 : 2}px)`],
+            },
+        { duration: reduce ? 150 : duration, easing: EASE_OUT },
+      ),
+    ];
+    running.set(body, animations);
+
+    animations[0].finished
+      .then(() => {
+        running.delete(body);
+        if (!open) project.open = false;
+      })
+      .catch(() => {});
+  };
+
+  document.addEventListener("click", (event) => {
+    const summary = (event.target as Element).closest?.("details.project > summary");
+    if (!summary) return;
+    event.preventDefault();
+    const project = summary.parentElement as HTMLDetailsElement;
+    // The target, not project.open, decides: a row that is still closing counts as closed.
+    const open = project.dataset.target !== "open";
+    project.dataset.target = open ? "open" : "closed";
+    if (open) {
+      document.querySelectorAll<HTMLDetailsElement>("details.project[open]").forEach((other) => {
+        if (other !== project && other.dataset.target !== "closed") {
+          other.dataset.target = "closed";
+          toggle(other, false);
+        }
+      });
+    }
+    toggle(project, open);
+  });
+
+  // Without JavaScript the shared name keeps one project open at a time. With
+  // it, the click handler does that, so other rows can close animated.
+  document.addEventListener("astro:page-load", () => {
+    document.querySelectorAll<HTMLDetailsElement>("details.project").forEach((project) => {
+      project.removeAttribute("name");
+      project.dataset.target = project.open ? "open" : "closed";
+    });
+  });
+</script>

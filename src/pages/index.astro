@@ -100,7 +100,12 @@ const projectsByYear = Object.entries(
     if (!id.startsWith("projekt-")) return;
     const project = document.getElementById(id);
     if (project instanceof HTMLDetailsElement) {
+      document.querySelectorAll<HTMLDetailsElement>("details.project[open]").forEach((other) => {
+        other.open = false;
+        other.dataset.target = "closed";
+      });
       project.open = true;
+      project.dataset.target = "open";
       project.scrollIntoView({ block: "start" });
     }
   };
