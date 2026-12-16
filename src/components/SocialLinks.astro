@@ -1,7 +1,7 @@
 ---
-import { Mail } from "@lucide/astro";
 import GithubIcon from "@/assets/github.svg.astro";
 import LinkedinIcon from "@/assets/linkedin.svg.astro";
+import MailIcon from "@/assets/mail.svg.astro";
 import { socialLinks } from "@/lib/socialLinks";
 import { cn } from "@/lib/utils";
 
@@ -30,16 +30,12 @@ const { size = 18, class: className, linkClass } = Astro.props;
               linkClass,
             )}
           >
-            {link.icon === "mail" ? (
-              <Mail size={size} />
-            ) : (
-              <span
-                class="block text-current [&>svg]:h-full [&>svg]:w-full"
-                style={`width:${size}px;height:${size}px`}
-              >
-                {link.icon === "github" ? <GithubIcon /> : <LinkedinIcon />}
-              </span>
-            )}
+            <span
+              class="block text-current [&>svg]:h-full [&>svg]:w-full"
+              style={`width:${size}px;height:${size}px`}
+            >
+              {link.icon === "mail" ? <MailIcon /> : link.icon === "github" ? <GithubIcon /> : <LinkedinIcon />}
+            </span>
             <span class="sr-only">{link.label}</span>
           </a>
         </li>
