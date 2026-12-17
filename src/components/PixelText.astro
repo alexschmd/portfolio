@@ -1,0 +1,73 @@
+---
+import { scenes, type Scene } from "@/lib/sky";
+
+// Pixel lettering in the look of the sky: every glyph pixel is a block of
+// small cells, shaded top to bottom with the same ordered dithering and the
+// same palette as the current sky scene.
+
+type Props = { text: string; scene: Scene; label?: string };
+
+const { text, scene, label = text } = Astro.props;
+
+// 3 by 5 glyphs, one string per row.
+const glyphs: Record<string, string[]> = {
+  "0": ["###", "#.#", "#.#", "#.#", "###"],
+  "1": [".#.", "##.", ".#.", ".#.", "###"],
+  "2": ["###", "..#", "###", "#..", "###"],
+  "3": ["###", "..#", ".##", "..#", "###"],
+  "4": ["#.#", "#.#", "###", "..#", "..#"],
+  "5": ["###", "#..", "###", "..#", "###"],
+  "6": ["###", "#..", "###", "#.#", "###"],
+  "7": ["###", "..#", ".#.", ".#.", ".#."],
+  "8": ["###", "#.#", "###", "#.#", "###"],
+  "9": ["###", "#.#", "###", "..#", "###"],
+};
+
+const CELL = 3; // px per dither cell, like the sky
+const BLOCK = 4; // dither cells per glyph pixel
+const GAP = 1; // glyph pixels between characters
+const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+const chars = [...text].filter((char) => glyphs[char]);
+const columns = chars.length * 3 + Math.max(0, chars.length - 1) * GAP;
+const rows = 5;
+const width = columns * BLOCK;
+const height = rows * BLOCK;
+
+const hex = (rgb: number) => `#${rgb.toString(16).padStart(6, "0")}`;
+const palette = scenes[scene].colors.map(hex);
+
+// Group cells by colour so the SVG stays small: one path per ink.
+const paths = palette.map(() => [] as string[]);
+chars.forEach((char, index) => {
+  const left = index * (3 + GAP);
+  glyphs[char].forEach((line, gy) => {
+    [...line].forEach((pixel, gx) => {
+      if (pixel !== "#") return;
+      for (let cy = 0; cy < BLOCK; cy++) {
+        for (let cx = 0; cx < BLOCK; cx++) {
+          const x = (left + gx) * BLOCK + cx;
+          const y = gy * BLOCK + cy;
+          // Bright at the top, darker towards the bottom, like the sky.
+          const tone = 1 - 0.45 * (y / (height - 1));
+          const threshold = (bayer[(y % 4) * 4 + (x % 4)] + 0.5) / 16;
+          const ink = Math.min(3, Math.floor(tone * 3 + threshold));
+          paths[ink].push(`M${x} ${y}h1v1h-1z`);
+        }
+      }
+    });
+  });
+});
+---
+
+<svg
+  role="img"
+  aria-label={label}
+  viewBox={`0 0 ${width} ${height}`}
+  width={width * CELL}
+  height={height * CELL}
+  shape-rendering="crispEdges"
+  class="block h-auto max-w-full"
+>
+  {paths.map((d, ink) => d.length > 0 && <path d={d.join("")} fill={palette[ink]} />)}
+</svg>

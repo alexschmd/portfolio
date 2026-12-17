@@ -3,15 +3,16 @@ FROM node:22-bookworm-slim AS dependencies
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
-FROM node:22-bookworm-slim AS build
+FROM dependencies AS production-dependencies
+RUN npm prune --omit=dev --no-audit --no-fund
 
-WORKDIR /app
-
-COPY --from=dependencies /app/node_modules ./node_modules
-COPY . .
-RUN npm run build && npm prune --omit=dev
+FROM dependencies AS build
+COPY astro.config.mjs tsconfig.json ./
+COPY public ./public
+COPY src ./src
+RUN npm run build
 
 FROM node:22-bookworm-slim AS runtime
 
@@ -25,7 +26,7 @@ RUN groupadd --system --gid 1001 astro \
     && useradd --system --uid 1001 --gid astro astro
 
 COPY --from=build --chown=astro:astro /app/dist ./dist
-COPY --from=build --chown=astro:astro /app/node_modules ./node_modules
+COPY --from=production-dependencies --chown=astro:astro /app/node_modules ./node_modules
 COPY --from=build --chown=astro:astro /app/package.json ./package.json
 
 USER astro

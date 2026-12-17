@@ -6,8 +6,14 @@ import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   output: "server",
+  build: { inlineStylesheets: "always" },
   site: "https://schmidalex.de",
   integrations: [sitemap()],
+  // Former subpages now live as sections on the start page.
+  redirects: {
+    "/about": "/#bisher",
+    "/projects": "/#projekte",
+  },
   adapter: node({
     mode: "standalone",
   }),
@@ -17,5 +23,4 @@ export default defineConfig({
   vite: {
     plugins: [/** @type {any} */ (tailwindcss())],
   },
-  prefetch: true,
 });

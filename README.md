@@ -1,13 +1,42 @@
-# Astro with Tailwind
+# Portfolio
+
+Meine persönliche Seite, gebaut mit Astro und Tailwind CSS. Der Himmel oben zeigt das aktuelle Wetter in Essen (Open-Meteo).
+
+## Entwickeln
 
 ```sh
-bun create astro@latest -- --template with-tailwindcss
+npm install
+npm run dev
 ```
 
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/github/withastro/astro/tree/latest/examples/with-tailwindcss)
-[![Open with CodeSandbox](https://assets.codesandbox.io/github/button-edit-lime.svg)](https://codesandbox.io/p/sandbox/github/withastro/astro/tree/latest/examples/with-tailwindcss)
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/withastro/astro?devcontainer_path=.devcontainer/with-tailwindcss/devcontainer.json)
+## Bauen und starten
 
-Astro comes with [Tailwind](https://tailwindcss.com) support out of the box. This example showcases how to style your Astro project with Tailwind.
+```sh
+npm run build
+node dist/server/entry.mjs
+```
 
-For complete setup instructions, please see our [Tailwind Integration Guide](https://docs.astro.build/en/guides/integrations-guide/tailwind).
+Oder mit Docker:
+
+```sh
+docker build -t portfolio .
+docker run -p 4321:4321 portfolio
+```
+
+## Projekte pflegen
+
+Projekte liegen als Markdown in `src/content/projects`. Einträge mit `draft: true` werden nicht angezeigt. Die Stationen unter „Bisher“ stehen in `src/pages/index.astro`.
+
+## Auslieferung
+
+Der Node-Container liefert unkomprimiert aus. Am Reverse Proxy Brotli oder
+Gzip für HTML, CSS, JavaScript, JSON und SVG aktivieren. Für Dateien unter
+`/_astro/` den Cache-Control-Header des Containers beibehalten. Die Dateinamen
+enthalten einen Hash und dürfen ein Jahr im Browser-Cache bleiben.
+
+Nach dem Deployment mit einem GET prüfen, ob der Proxy `Content-Encoding`
+und `Vary: Accept-Encoding` zurückgibt.
+
+```sh
+curl -sS -H 'Accept-Encoding: br, gzip' -D - -o /dev/null https://schmidalex.de/
+```

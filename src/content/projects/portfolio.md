@@ -1,6 +1,7 @@
 ---
 title: "Portfolio"
-summary: "Mein erstes Portfolio mit allem was zu mir gehört."
+summary: "Diese Seite, gebaut mit Astro"
+details: "Projekte und Werdegang auf einer Seite. Oben zeigt eine Pixel-Skyline von Essen das aktuelle Wetter."
 date: "2026-01-19"
 tags: ["Astro", "TypeScript", "Tailwind CSS", "Node.js"]
 liveUrl: "https://schmidalex.de"

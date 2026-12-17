@@ -1,0 +1,268 @@
+---
+import { scenes, skyAt, type Weather } from "@/lib/sky";
+
+const { weather } = Astro.props as { weather?: Weather };
+
+// Until the script draws the pixel sky, a soft glow in the colour of the
+// current scene sits where the sun or moon will be. No box, just light.
+const hex = (rgb: number) => `#${rgb.toString(16).padStart(6, "0")}`;
+const scene = scenes[skyAt(Date.now(), weather)];
+const glow = hex(scene.colors[2]);
+const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun * 100)}% -12%, color-mix(in srgb, ${glow} 60%, transparent), color-mix(in srgb, ${glow} 22%, transparent) 48%, transparent 78%)`;
+---
+
+<weather-sky
+  aria-hidden="true"
+  data-weather={weather ? JSON.stringify(weather) : undefined}
+  style={`--sky-placeholder: ${placeholder}`}
+><canvas></canvas></weather-sky>
+
+<style>
+  weather-sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--sky-height);
+    pointer-events: none;
+  }
+  weather-sky::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--sky-placeholder);
+  }
+  /* The glow leaves a moment after the sky is drawn, so nothing flickers. */
+  weather-sky[data-ready]::before {
+    opacity: 0;
+    transition: opacity 0s 700ms;
+  }
+  /* Soft scrim so the weather line stays readable on bright skies. */
+  weather-sky::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 3.5rem;
+    background: linear-gradient(color-mix(in oklab, var(--color-void) 65%, transparent), transparent);
+  }
+  canvas {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+</style>
+
+<script>
+  import { scenes, skyAt, isDark, condition, type Weather } from "../lib/sky";
+  import { buildSkyline, hash } from "../lib/skyline";
+  import { beaconLight, makePalette, paintSky, prepareSky } from "../lib/skyPixels";
+
+  const CELL = 3;
+
+  class WeatherSky extends HTMLElement {
+    cleanup?: () => void;
+
+    connectedCallback() {
+      const canvas = this.querySelector("canvas")!;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      // The page brings the current weather along, so the first frame already
+      // shows the right scene; /weather.json only keeps it fresh afterwards.
+      let weather: Weather | undefined;
+      try {
+        weather = this.dataset.weather ? JSON.parse(this.dataset.weather) : undefined;
+      } catch {
+        weather = undefined;
+      }
+      let scene = skyAt(Date.now(), weather);
+      let dark = isDark(Date.now(), weather);
+      let palette = makePalette(scene);
+      // A scene change blends the old colours into the new ones.
+      let blend: { from: number[][]; to: number[][]; start: number } | undefined;
+      let frame: ImageData | undefined;
+      let skyline = new Uint8Array(0);
+      let layers: ReturnType<typeof prepareSky>;
+      let visible = false;
+      let animation = 0;
+
+      const draw = () => {
+        if (!frame) return;
+        if (blend) {
+          const k = Math.min(1, (performance.now() - blend.start) / 1200);
+          const eased = 1 - (1 - k) ** 3;
+          const { from, to } = blend;
+          palette = to.map((color, i) => color.map((c, j) => Math.round(from[i][j] + (c - from[i][j]) * eased)));
+          if (k === 1) blend = undefined;
+        }
+        const t = motion.matches ? 14 : performance.now() / 1000;
+        paintSky(frame, skyline, layers, scene, dark, t, palette);
+        const { data, width, height } = frame;
+        if (!motion.matches) drawTraffic(data, width, height, t);
+        ctx.putImageData(frame, 0, 0);
+      };
+
+      // Occasional planes and birds crossing the sky in front of the clouds.
+      // Seconds between appearances, seconds on screen, share of slots left empty.
+      const PLANE_EVERY = 45, PLANE_DURATION = 24, PLANE_SKIP = 0.3;
+      const BIRDS_EVERY = 60, BIRDS_DURATION = 30, BIRDS_SKIP = 0.4;
+      const drawTraffic = (data: Uint8ClampedArray, width: number, height: number, t: number) => {
+        const put = (x: number, y: number, color: number[] | null) => {
+          if (x < 0 || y < 0 || x >= width || y >= height) return;
+          const k = y * width + x;
+          if (skyline[k]) return;
+          data[k * 4] = color?.[0] ?? 0;
+          data[k * 4 + 1] = color?.[1] ?? 0;
+          data[k * 4 + 2] = color?.[2] ?? 0;
+          data[k * 4 + 3] = color ? 255 : 0;
+        };
+
+        // A plane every 45 seconds or so, most of the time.
+        const flight = Math.floor(t / PLANE_EVERY);
+        const airborne = t - flight * PLANE_EVERY;
+        if (hash(flight * 3.7) >= PLANE_SKIP && airborne < PLANE_DURATION) {
+          const dir = hash(flight * 5.1) > 0.5 ? 1 : -1;
+          const travel = (airborne / PLANE_DURATION) * (width + 40);
+          const px = Math.round(dir > 0 ? travel - 20 : width + 20 - travel);
+          const py = Math.round(height * (0.08 + 0.2 * hash(flight * 9.3)));
+          const contrail = !dark && (scene === "clear" || scene === "dusk");
+          if (contrail) {
+            for (let d = 4; d < 70; d++) {
+              if (hash(d * 13.1 + flight) > d / 70) put(px - dir * d, py + 1, palette[4]);
+            }
+          }
+          // Side view: tail fin, fuselage, swept wing. At night the body catches
+          // a little city light so it stays visible against the dark sky.
+          const body = dark ? palette[3].map((c, j) => Math.round(c + (palette[4][j] - c) * 0.2)) : null;
+          put(px - dir * 5, py - 1, body);
+          put(px - dir * 5, py, body);
+          put(px - dir * 4, py, body);
+          for (let dx = -5; dx <= 4; dx++) put(px + dir * dx, py + 1, body);
+          for (let dx = -2; dx <= 1; dx++) put(px + dir * dx, py + 2, body);
+          put(px - dir * 2, py + 3, body);
+          if (dark) {
+            if (Math.sin(t * 6) > 0) put(px, py + 1, beaconLight);
+            if (t % 1.2 < 0.1) put(px - dir * 5, py + 1, [255, 255, 255]);
+            put(px + dir, py + 2, [120, 220, 140]);
+          }
+        }
+
+        // Small flocks of birds during the day.
+        const flockTime = t + 20;
+        const flock = Math.floor(flockTime / BIRDS_EVERY);
+        const flying = flockTime - flock * BIRDS_EVERY;
+        const calm = scene === "clear" || scene === "cloudy" || scene === "dusk";
+        if (!dark && calm && hash(flock * 2.3) >= BIRDS_SKIP && flying < BIRDS_DURATION) {
+          const dir = hash(flock * 4.9) > 0.5 ? 1 : -1;
+          const travel = (flying / BIRDS_DURATION) * (width + 60);
+          const lead = dir > 0 ? travel - 30 : width + 30 - travel;
+          const base = height * (0.25 + 0.2 * hash(flock * 6.1));
+          const size = 3 + Math.floor(hash(flock * 8.3) * 3);
+          for (let k = 0; k < size; k++) {
+            const bx = Math.round(lead - dir * k * 5);
+            const by = Math.round(base + (k % 2) * 3 + k + Math.sin(t * 2 + k) * 0.8);
+            const wingsUp = Math.sin(t * 9 + k * 1.7) > 0;
+            put(bx, by + 1, null);
+            put(bx - 1, by + (wingsUp ? 0 : 1), null);
+            put(bx + 1, by + (wingsUp ? 0 : 1), null);
+          }
+        }
+      };
+
+      const refresh = () => {
+        cancelAnimationFrame(animation);
+        if (document.hidden || !visible) return;
+        draw();
+        if (motion.matches) return;
+        // Slow clouds need fewer frames than falling rain or snow.
+        const precipitation = scene === "rain" || scene === "storm" || scene === "snow";
+        const interval = 1000 / (precipitation ? 24 : 12);
+        let last = performance.now();
+        const tick = (now: number) => {
+          const elapsed = now - last;
+          if (elapsed >= interval) {
+            last = now - (elapsed % interval);
+            draw();
+          }
+          animation = requestAnimationFrame(tick);
+        };
+        animation = requestAnimationFrame(tick);
+      };
+      const updateScene = () => {
+        const now = Date.now();
+        const next = skyAt(now, weather);
+        const nextDark = isDark(now, weather);
+        if (next === scene && nextDark === dark) return;
+        const animate = visible && !motion.matches && this.hasAttribute("data-ready");
+        if (next !== scene) {
+          const to = makePalette(next);
+          blend = animate ? { from: palette.map((c) => [...c]), to, start: performance.now() } : undefined;
+          if (!animate) palette = to;
+        }
+        scene = next;
+        dark = nextDark;
+        // Links and highlights follow the sky.
+        document.documentElement.style.setProperty("--color-accent", scenes[scene].accent);
+        refresh();
+      };
+      const controller = new AbortController();
+      const load = async () => {
+        try {
+          const result = await fetch("/weather.json", { signal: controller.signal });
+          if (!result.ok) return;
+          const data: Weather = await result.json();
+          if (controller.signal.aborted) return;
+          weather = data;
+          const label = document.getElementById("weather");
+          if (label) {
+            label.hidden = false;
+            label.textContent = Math.round(data.temperature) + " °C, " + condition(data.code);
+          }
+          updateScene();
+        } catch {
+          // Keep the last available weather during network interruptions.
+        }
+      };
+      if (!weather) void load();
+      const poll = window.setInterval(load, 600_000);
+      const clock = window.setInterval(updateScene, 60_000);
+      const resize = new ResizeObserver(() => {
+        const width = Math.max(1, Math.ceil(this.clientWidth / CELL));
+        const height = Math.max(1, Math.ceil(this.clientHeight / CELL));
+        if (frame && width === canvas.width && height === canvas.height) return;
+        canvas.width = width;
+        canvas.height = height;
+        frame = ctx.createImageData(canvas.width, canvas.height);
+        skyline = buildSkyline(canvas.width, canvas.height, Math.min(1, this.clientWidth / 1000));
+        layers = prepareSky(canvas.width, canvas.height);
+        refresh();
+        // The first real frame fades in over the placeholder.
+        this.setAttribute("data-ready", "");
+      });
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        refresh();
+      });
+      resize.observe(this);
+      observer.observe(this);
+      document.addEventListener("visibilitychange", refresh);
+      motion.addEventListener("change", refresh);
+      this.cleanup = () => {
+        cancelAnimationFrame(animation);
+        controller.abort();
+        clearInterval(poll);
+        clearInterval(clock);
+        resize.disconnect();
+        observer.disconnect();
+        document.removeEventListener("visibilitychange", refresh);
+        motion.removeEventListener("change", refresh);
+      };
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+  customElements.define("weather-sky", WeatherSky);
+</script>

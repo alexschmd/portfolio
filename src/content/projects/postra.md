@@ -1,6 +1,7 @@
 ---
 title: "Postra"
-summary: "Ein Prototyp für E-Mails, Kontakte und Kalender mit einer Weboberfläche und einem MCP-Server."
+summary: "Kalender, Mails und Kontakte mit MCP-Server"
+details: "Termine, Mails und Kontakte lassen sich in der Web-App bearbeiten oder von einem KI-Assistenten über einen MCP-Server. Beide nutzen dieselbe Logik aus einem gemeinsamen Paket."
 date: "2026-12-06"
 tags: ["React", "TypeScript", "TanStack Query", "Tailwind CSS", "Vite", "MCP", "Zod"]
 draft: false

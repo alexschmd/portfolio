@@ -1,6 +1,4 @@
 ---
-import type { AstroComponentFactory } from "astro/runtime/server/index.js";
-
 const { tags } = Astro.props as { tags: string[] };
 
 const normalize = (value: string) =>
@@ -11,60 +9,66 @@ const aliases: Record<string, string> = {
   onnxruntimeweb: "onnx",
   tanstackrouter: "tanstack",
   tanstackquery: "tanstack",
-  shadcn: "shadcnui",
+  shadcn: "shadcn-ui",
+  shadcnui: "shadcn-ui",
+  betterauth: "better-auth",
+  drizzleorm: "drizzle-orm",
   tailwind: "tailwindcss",
   tanstackstart: "tanstack",
 };
 
-const iconModules = import.meta.glob("../assets/*.svg.astro", {
+// Keep each logo in a separate fingerprinted file, even for small SVGs.
+const logos = import.meta.glob<string>("../assets/*.svg", {
   eager: true,
+  query: "?url&no-inline",
+  import: "default",
 });
-
-const icons = Object.fromEntries(
-  Object.entries(iconModules).map(([path, mod]) => {
-    const name =
-      path
-        .split("/")
-        .pop()
-        ?.replace(/\.svg\.astro$/, "") ?? "";
-    return [normalize(name), (mod as { default: AstroComponentFactory }).default];
-  }),
-) as Record<string, AstroComponentFactory | undefined>;
-
-const getIcon = (tag: string) => {
-  const key = aliases[normalize(tag)] ?? normalize(tag);
-  return icons[key];
-};
+const icons = tags.map((tag) => {
+  const key = normalize(tag);
+  const name = aliases[key] ?? key;
+  return { tag, src: logos[`../assets/${name}.svg`] };
+});
 ---
 
-<div class="relative z-10 flex flex-wrap items-center gap-0 -m-2">
+<span class="flex w-[3.875rem] items-center gap-2.5">
   {
-    tags.map((tag) => {
-      const Icon = getIcon(tag);
-      return Icon ? (
-        <span class="group/tag relative inline-flex">
-          <span
-            aria-label={tag}
-            class="inline-flex items-center justify-center rounded-md p-2 text-subtle transition-colors duration-200 group-hover/project:text-text group-hover/tag:text-accent [&>svg]:h-4 [&>svg]:w-4 [&>svg]:fill-current"
-          >
-            <Icon />
-            <span class="sr-only">{tag}</span>
-          </span>
-          <span
-            aria-hidden="true"
-            class="pointer-events-none absolute left-1/2 top-full z-10 -translate-x-1/2 translate-y-[0.55rem] whitespace-nowrap rounded-md border border-white/10 bg-void/95 px-2 py-1 text-[11px] leading-none text-text opacity-0 shadow-lg transition-[opacity,transform] duration-200 group-hover/tag:-translate-x-1/2 group-hover/tag:translate-y-[0.35rem] group-hover/tag:opacity-100"
-          >
-            {tag}
-          </span>
-        </span>
-      ) : (
+    icons.map(({ tag, src }) => (
+      <span class="group/tag relative inline-flex">
         <span
-          title={tag}
-          class="rounded-full border border-white/10 px-2 py-0.5 text-xs text-muted"
+          role="img"
+          aria-label={tag}
+          class="tech-icon inline-flex h-3.5 w-3.5 items-center justify-center"
+        >
+          {src ? (
+            <img src={src} alt="" width="14" height="14" decoding="async" loading="lazy" class="h-full w-full object-contain" />
+          ) : (
+            <span class="text-[11px] text-muted">{tag}</span>
+          )}
+        </span>
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute right-0 sm:right-auto sm:left-1/2 top-full z-10 sm:-translate-x-1/2 translate-y-[0.55rem] whitespace-nowrap rounded-md border border-white/10 bg-void/95 px-2 py-1 text-[11px] leading-none text-text opacity-0 shadow-lg transition-[opacity,transform] duration-200 group-hover/tag:translate-y-[0.35rem] group-hover/tag:opacity-100"
         >
           {tag}
         </span>
-      );
-    })
+      </span>
+    ))
   }
-</div>
+</span>
+
+<style>
+  /* Quiet grey logos at rest; the project row brings out their colours. */
+  .tech-icon {
+    filter: grayscale(1);
+    opacity: 0.45;
+    transition:
+      filter 200ms ease,
+      opacity 200ms ease;
+  }
+  :global(.group\/project:hover) .tech-icon,
+  :global(.group\/project:focus-within) .tech-icon,
+  :global(.group\/project[open]) .tech-icon {
+    filter: none;
+    opacity: 1;
+  }
+</style>

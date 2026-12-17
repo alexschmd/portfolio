@@ -1,61 +1,173 @@
 ---
+import Stations, { type Station } from "@/components/Stations.astro";
+import SkyHeader from "@/components/SkyHeader.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import IndexLinkItem from "@/components/IndexLinkItem.astro";
-import ProjectListItem from "@/components/ProjectListItem.astro";
-import CareerSlider from "@/components/CareerSlider.astro";
-import { careerStops } from "@/lib/careerStops";
-import { getLatestProjects } from "@/lib/projects";
+import ProjectRow from "@/components/ProjectRow.astro";
+import SocialLinks from "@/components/SocialLinks.astro";
+import { getPublishedProjects } from "@/lib/projects";
+import { skyContext } from "@/lib/skyContext";
+import { socialLinks } from "@/lib/socialLinks";
 
-const siteTitle = "Alexander Schmid";
+const siteTitle = "Alexander Schmid | Softwareentwickler";
 const description =
-  "Mein Portfolio gibt dir einen kleinen Einblick in meine bisherigen Projekte, Erfahrung und Werdegang.";
+  "Alexander Schmid, Softwareentwickler. Eigene Web-Apps und Projekte, Studium der Verwaltungsinformatik (B.Sc.) und Arbeit bei IT.NRW.";
 
-const latestProjects = await getLatestProjects(3);
+const siteOrigin = (Astro.site ?? new URL("https://schmidalex.de")).origin;
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${siteOrigin}/#website`,
+      url: `${siteOrigin}/`,
+      name: "Alexander Schmid",
+      inLanguage: "de-DE",
+    },
+    {
+      "@type": "ProfilePage",
+      "@id": `${siteOrigin}/#webpage`,
+      url: `${siteOrigin}/`,
+      name: siteTitle,
+      description,
+      inLanguage: "de-DE",
+      isPartOf: { "@id": `${siteOrigin}/#website` },
+      mainEntity: { "@id": `${siteOrigin}/#person` },
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteOrigin}/#person`,
+      name: "Alexander Schmid",
+      url: `${siteOrigin}/`,
+      jobTitle: "Softwareentwickler",
+      description,
+      email: "mailto:mail@schmidalex.de",
+      sameAs: socialLinks
+        .filter((link) => link.href.startsWith("http"))
+        .map((link) => link.href),
+      worksFor: {
+        "@type": "Organization",
+        name: "IT.NRW",
+        url: "https://www.it.nrw/",
+      },
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Hochschule Rhein-Waal",
+        url: "https://www.hochschule-rhein-waal.de/",
+      },
+      knowsAbout: [
+        "Softwareentwicklung",
+        "Webentwicklung",
+        "TypeScript",
+        "React",
+        "Astro",
+        "SAPUI5",
+        "ABAP",
+      ],
+    },
+  ],
+};
+
+const projects = await getPublishedProjects();
+const sky = skyContext();
+
+const stations: Station[] = [
+  {
+    start: "2023-09",
+    title: "Informatik Oberinspektoranwärter",
+    place: "IT.NRW",
+    placeUrl: "https://www.it.nrw/",
+    city: "Düsseldorf",
+    note: "Anwendungen für die Landesverwaltung Nordrhein-Westfalen mit SAPUI5 und ABAP",
+  },
+  {
+    start: "2023-09",
+    title: "Verwaltungsinformatik, E-Government (B.Sc.)",
+    place: "Hochschule Rhein-Waal",
+    placeUrl: "https://www.hochschule-rhein-waal.de/",
+    city: "Kamp-Lintfort",
+    note: "Softwareentwicklung, Datenbanken, IT-Sicherheit und digitale Verwaltungsprozesse",
+  },
+  {
+    start: "2015-08",
+    end: "2023-06",
+    title: "Abitur",
+    place: "Maria-Wächtler-Gymnasium",
+    placeUrl: "https://www.mwg-essen.de/",
+    city: "Essen",
+    note: "Informatik-LK und erste eigene Projekte mit verschiedenen Technologien",
+  },
+];
+const projectsByYear = Object.entries(
+  Object.groupBy(projects, (project) =>
+    project.data.date ? String(project.data.date.getFullYear()) : "Ohne Datum",
+  ),
+).sort(([a], [b]) => (Number(b) || 0) - (Number(a) || 0));
 ---
 
-<BaseLayout title={siteTitle} description={description}>
-  <div class="mx-auto w-full max-w-3xl px-6 pt-16">
-    <header class="opacity-0 animate-fade-in-up" style="animation-delay: 0s;">
-      <p class="text-sm tracking-wider text-muted">Software Entwickler</p>
-      <h1 class="mt-2 text-3xl tracking-tight text-text">Alexander Schmid</h1>
-      <p class="mt-4 max-w-2xl text-sm text-muted">
-        Ich baue moderne <span class="text-accent transition-colors"
-          >Web-Apps</span
-        > mit aktuellen Standards, bin ein riesen Fan von <span
-          class="text-accent transition-colors">minimalistischer UI</span
-        > und habe ständig neue Ideen, die ich am liebsten direkt in neue Projekte
-        und Experimente umsetze.
+<BaseLayout title={siteTitle} description={description} accent={sky.accent} scene={sky.scene} jsonLd={jsonLd}>
+  <SkyHeader {...sky} />
+  <div class="relative mx-auto w-full max-w-[640px] px-5">
+    <header class="pt-[calc(var(--sky-height)+2.25rem)] sm:pt-[calc(var(--sky-height)+3rem)]">
+      <div class="flex items-center gap-2 sm:gap-5">
+        <h1 class="whitespace-nowrap text-[clamp(1.25rem,6.8vw,2.25rem)] leading-tight font-semibold tracking-[-0.045em]">Alexander Schmid</h1>
+        <SocialLinks class="max-[370px]:-mr-3" linkClass="size-8 sm:size-9 text-[#aaa9a5] hover:text-accent" size={17} />
+      </div>
+      <p class="mt-1 inline-flex items-center font-mono text-[14px] tracking-wide text-accent sm:text-[15px]">
+        <span class="typing-text">Softwareentwickler</span><span class="typing-cursor" aria-hidden="true"></span>
+      </p>
+      <p class="mt-4 max-w-[48ch] text-[16px] leading-[1.65] text-subtle sm:text-[17px]">
+        Wenn mich im Alltag irgendwas stört, baue ich mir meistens einfach eine <a href="#projekte" class="text-accent underline decoration-accent/40 underline-offset-4 hover:decoration-accent">App</a> dafür.
       </p>
     </header>
 
     <section class="mt-16">
-      <IndexLinkItem
-        href="/about"
-        label="Über mich"
-        actionText="Mehr"
-        style="animation-delay: 0.1s;"
-      >
-        <div class="mt-4 w-full">
-          <CareerSlider stops={careerStops} />
+      <IndexLinkItem id="bisher" label="Bisher" style="animation-delay: 80ms;">
+        <Stations stations={stations} />
+      </IndexLinkItem>
+    </section>
+
+    <section class="mt-16 pb-16">
+      <IndexLinkItem id="projekte" label="Projekte" style="animation-delay: 160ms;">
+        <div class="flex flex-col gap-8">
+          {
+            projectsByYear.map(([year, items]) => (
+              <section aria-label={`Projekte ${year}`}>
+                <h3 class="mb-1 text-[13px] text-muted">{year}</h3>
+                <ul>
+                  {items!.map((project) => <ProjectRow project={project} />)}
+                </ul>
+              </section>
+            ))
+          }
         </div>
       </IndexLinkItem>
     </section>
 
-    <section class="mt-12 pb-16">
-      <IndexLinkItem
-        href="/projects"
-        label="Projekte"
-        actionText="Alle anzeigen"
-        style="animation-delay: 0.3s;"
-      >
-        <ul>
-          {
-            latestProjects.map((project) => (
-              <ProjectListItem project={project} />
-            ))
-          }
-        </ul>
-      </IndexLinkItem>
-    </section>
   </div>
 </BaseLayout>
+
+<script>
+  // Links like /#projekt-tx open the matching project.
+  const openProjectFromHash = () => {
+    let id: string;
+    try {
+      id = decodeURIComponent(location.hash.slice(1));
+    } catch {
+      return;
+    }
+    if (!id.startsWith("projekt-")) return;
+    const project = document.getElementById(id);
+    if (project instanceof HTMLDetailsElement) {
+      document.querySelectorAll<HTMLDetailsElement>("details.project[open]").forEach((other) => {
+        other.open = false;
+        other.dataset.target = "closed";
+      });
+      project.open = true;
+      project.dataset.target = "open";
+      project.scrollIntoView({ block: "start" });
+    }
+  };
+  openProjectFromHash();
+  window.addEventListener("hashchange", openProjectFromHash);
+</script>

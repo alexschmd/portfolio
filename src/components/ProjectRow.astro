@@ -1,0 +1,157 @@
+---
+import type { CollectionEntry } from "astro:content";
+import ProjectTagIcons from "@/components/ProjectTagIcons.astro";
+import { techHighlights } from "@/lib/techHighlights";
+
+type Props = {
+  project: CollectionEntry<"projects">;
+};
+
+const { project } = Astro.props;
+const { title, summary, details, tags, liveUrl, repoUrl } = project.data;
+const highlights = techHighlights(tags);
+
+// The short "details" text, or else the first paragraph of the project text.
+// A question heading right before that paragraph is kept, since it answers it.
+const blocks = (project.body ?? "").split(/\n\s*\n/).map((block) => block.trim());
+const first = blocks.findIndex((block) => block && !/^(#|!\[|[-*>] |\d+\. )/.test(block));
+const question = first > 0 && /^#+ .*\?$/.test(blocks[first - 1]) ? blocks[first - 1].replace(/^#+ /, "") : "";
+const intro =
+  details ??
+  (first === -1
+    ? undefined
+    : `${question} ${blocks[first]}`
+        .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+        .replace(/[*_`]/g, "")
+        .replace(/\s+/g, " ")
+        .trim());
+
+const repoHost = repoUrl ? new URL(repoUrl).hostname.replace(/^www\./, "") : null;
+const repoLabel = repoHost === "github.com" ? "Code auf GitHub" : "Code ansehen";
+---
+
+<li class="border-b border-white/[0.06] last:border-b-0">
+  <details id={`projekt-${project.id}`} name="projekte" class="project group/project scroll-mt-8">
+    <summary
+      class="grid cursor-pointer list-none grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1 py-3 focus-visible:outline-none sm:grid-cols-[9.5rem_minmax(0,1fr)_auto] [&::-webkit-details-marker]:hidden"
+    >
+      <span
+        class="truncate text-[15px] text-text decoration-muted underline-offset-4 group-hover/project:underline group-focus-visible/project:underline group-open/project:text-accent"
+      >
+        {title}
+      </span>
+      <span class="order-3 col-span-2 min-w-0 truncate text-[13px] text-muted sm:order-none sm:col-span-1">
+        {summary}
+      </span>
+      {highlights.length > 0 && <ProjectTagIcons tags={highlights} />}
+    </summary>
+
+    {
+      (intro || liveUrl || repoUrl) && (
+        <div class="project-body">
+        <div class="pb-5 text-[14px] leading-[1.7] text-subtle sm:pl-[11rem]">
+          {intro && <p class="max-w-[52ch]">{intro}</p>}
+          {(liveUrl || repoUrl) && (
+            <p class:list={["flex gap-4", intro && "mt-2"]}>
+              {liveUrl && (
+                <a href={liveUrl} target="_blank" rel="noopener noreferrer" class="text-link">
+                  Zur App
+                </a>
+              )}
+              {repoUrl && (
+                <a href={repoUrl} target="_blank" rel="noopener noreferrer" class="text-link">
+                  {repoLabel}
+                </a>
+              )}
+            </p>
+          )}
+        </div>
+        </div>
+      )
+    }
+  </details>
+</li>
+
+<style>
+  .project-body {
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  // Height plus a small fade and lift for the content. Opening eases out over
+  // 300ms, closing is quicker at 200ms. Every animation starts from where the
+  // element is right now, so a second click mid animation reverses smoothly.
+  const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
+  const running = new WeakMap<HTMLElement, Animation[]>();
+
+  const toggle = (project: HTMLDetailsElement, open: boolean) => {
+    const body = project.querySelector<HTMLElement>(".project-body");
+    const inner = body?.firstElementChild as HTMLElement | null;
+    if (!body || !inner) {
+      project.open = open;
+      return;
+    }
+
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const startHeight = project.open ? body.getBoundingClientRect().height : 0;
+    const startOpacity = project.open ? Number(getComputedStyle(inner).opacity) : 0;
+    running.get(body)?.forEach((animation) => animation.cancel());
+
+    project.open = true;
+    const endHeight = open ? body.scrollHeight : 0;
+    const duration = open ? 300 : 200;
+
+    const animations = [
+      body.animate(
+        { height: [`${startHeight}px`, `${endHeight}px`] },
+        { duration: reduce ? 0 : duration, easing: EASE_OUT },
+      ),
+      inner.animate(
+        reduce
+          ? { opacity: [startOpacity, open ? 1 : 0] }
+          : {
+              opacity: [startOpacity, open ? 1 : 0],
+              transform: [`translateY(${open ? -4 : 0}px)`, `translateY(${open ? 0 : -4}px)`],
+              filter: [`blur(${open ? 2 : 0}px)`, `blur(${open ? 0 : 2}px)`],
+            },
+        { duration: reduce ? 150 : duration, easing: EASE_OUT },
+      ),
+    ];
+    running.set(body, animations);
+
+    animations[0].finished
+      .then(() => {
+        running.delete(body);
+        if (!open) project.open = false;
+      })
+      .catch(() => {});
+  };
+
+  document.addEventListener("click", (event) => {
+    const summary = (event.target as Element).closest?.("details.project > summary");
+    if (!summary) return;
+    event.preventDefault();
+    const project = summary.parentElement as HTMLDetailsElement;
+    // The target, not project.open, decides: a row that is still closing counts as closed.
+    const open = project.dataset.target !== "open";
+    project.dataset.target = open ? "open" : "closed";
+    if (open) {
+      document.querySelectorAll<HTMLDetailsElement>("details.project[open]").forEach((other) => {
+        if (other !== project && other.dataset.target !== "closed") {
+          other.dataset.target = "closed";
+          toggle(other, false);
+        }
+      });
+    }
+    toggle(project, open);
+  });
+
+  // Without JavaScript the shared name keeps one project open at a time. With
+  // it, the click handler does that, so other rows can close animated.
+  document.querySelectorAll<HTMLDetailsElement>("details.project").forEach((project) => {
+    project.removeAttribute("name");
+    project.dataset.target = project.open ? "open" : "closed";
+  });
+</script>
