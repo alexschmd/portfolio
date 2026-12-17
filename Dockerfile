@@ -1,20 +1,16 @@
-FROM node:22-bookworm-slim AS dependencies
+FROM node:22-alpine AS build
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 
-FROM dependencies AS production-dependencies
-RUN npm prune --omit=dev --no-audit --no-fund
-
-FROM dependencies AS build
 COPY astro.config.mjs tsconfig.json ./
 COPY public ./public
 COPY src ./src
 RUN npm run build
 
-FROM node:22-bookworm-slim AS runtime
+FROM node:22-alpine AS runtime
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
@@ -22,18 +18,20 @@ ENV NODE_ENV=production \
 
 WORKDIR /app
 
-RUN groupadd --system --gid 1001 astro \
-    && useradd --system --uid 1001 --gid astro astro
+RUN addgroup -S -g 1001 astro \
+    && adduser -S -u 1001 -G astro astro
 
+# The server bundle needs no node_modules (vite.ssr.noExternal).
+COPY --chown=astro:astro package.json server.mjs ./
 COPY --from=build --chown=astro:astro /app/dist ./dist
-COPY --from=production-dependencies --chown=astro:astro /app/node_modules ./node_modules
-COPY --from=build --chown=astro:astro /app/package.json ./package.json
 
 USER astro
 
 EXPOSE 4321
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD ["node", "-e", "fetch('http://127.0.0.1:4321/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
+# Coolify polls at this interval during a deploy, so keep it short. wget is
+# cheap enough to run this often.
+HEALTHCHECK --interval=2s --timeout=2s --start-period=5s --start-interval=1s --retries=3 \
+    CMD ["wget", "-q", "-O", "/dev/null", "http://127.0.0.1:4321/robots.txt"]
 
-CMD ["node", "./dist/server/entry.mjs"]
+CMD ["node", "./server.mjs"]

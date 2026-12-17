@@ -8,6 +8,10 @@ import { skyContext } from "@/lib/skyContext";
 export const prerender = false;
 
 const { accent, scene } = skyContext();
+
+// During a rolling update the old container answers 404 for new asset
+// hashes. Keep Cloudflare from caching that.
+Astro.response.headers.set("Cache-Control", "no-store");
 ---
 
 <BaseLayout
