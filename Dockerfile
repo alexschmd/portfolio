@@ -28,12 +28,13 @@ RUN groupadd --system --gid 1001 astro \
 COPY --from=build --chown=astro:astro /app/dist ./dist
 COPY --from=production-dependencies --chown=astro:astro /app/node_modules ./node_modules
 COPY --from=build --chown=astro:astro /app/package.json ./package.json
+COPY --chown=astro:astro server.mjs ./server.mjs
 
 USER astro
 
 EXPOSE 4321
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+HEALTHCHECK --interval=5s --timeout=5s --start-period=10s --retries=3 \
     CMD ["node", "-e", "fetch('http://127.0.0.1:4321/').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))"]
 
-CMD ["node", "./dist/server/entry.mjs"]
+CMD ["node", "./server.mjs"]
