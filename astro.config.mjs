@@ -1,6 +1,6 @@
 // @ts-check
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig } from "astro/config";
+import { defineConfig, passthroughImageService } from "astro/config";
 import node from "@astrojs/node";
 import sitemap from "@astrojs/sitemap";
 
@@ -20,7 +20,12 @@ export default defineConfig({
   server: {
     allowedHosts: ["schmidalex.de", "alexschmid.dev", ".apps.schmd.dev"],
   },
+  // No image optimisation is used, so the server needs no sharp at runtime.
+  image: { service: passthroughImageService() },
   vite: {
     plugins: [/** @type {any} */ (tailwindcss())],
+    // Bundle every dependency into dist/server, so the Docker image can ship
+    // without node_modules.
+    ssr: { noExternal: true },
   },
 });
