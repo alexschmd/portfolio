@@ -47,9 +47,9 @@ const canonicalUrl = Astro.site
     <!-- Fonts load right away, so text never swaps fonts while it fades in. -->
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={geistMono} as="font" type="font/woff2" crossorigin />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" data-live-icon={liveFavicon} />
-    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" data-live-icon={liveFavicon} />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="description" content={description} />
@@ -72,7 +72,7 @@ const canonicalUrl = Astro.site
     <meta name="twitter:description" content={description} />
     <title>{title}</title>
     <meta name="theme-color" content="#0a0b0c" />
-    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
   </head>
   <body
     class={cn(

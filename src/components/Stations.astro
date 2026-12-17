@@ -69,8 +69,8 @@ const items = stations.map((station) => {
           data-station-time
           title="Zwischen Zeitraum und Dauer wechseln"
         >
-          <span class="sr-only">{station.place} – Zeitraum und Dauer wechseln: </span>
-          <span aria-live="polite" class="block transition-transform duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] group-aria-pressed/time:-translate-y-1/2 motion-reduce:transition-none">
+          <span class="sr-only">{station.place}: Zeitraum und Dauer wechseln: </span>
+          <span data-station-track class="block transition-transform duration-300 ease-[cubic-bezier(0.77,0,0.175,1)] group-aria-pressed/time:-translate-y-1/2 motion-reduce:transition-none">
             <span class="block h-5">{station.range}</span>
             <span class="block h-5" aria-hidden="true">{station.duration}</span>
           </span>
@@ -87,7 +87,7 @@ const items = stations.map((station) => {
 
 <script>
   for (const button of document.querySelectorAll("[data-station-time]")) {
-    const [range, duration] = button.querySelectorAll<HTMLElement>("[aria-live] > span");
+    const [range, duration] = button.querySelectorAll<HTMLElement>("[data-station-track] > span");
     button.addEventListener("click", () => {
       const showDuration = button.getAttribute("aria-pressed") !== "true";
       button.setAttribute("aria-pressed", String(showDuration));
