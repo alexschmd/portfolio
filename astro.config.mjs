@@ -13,6 +13,9 @@ export default defineConfig({
   redirects: {
     "/about": "/#bisher",
     "/projects": "/#projekte",
+    // Former address, linked in Lodge 1.0 and the App Store.
+    "/lodge/privacy": "/privacy/lodge",
+    "/lodge/privacy/en": "/privacy/lodge/en",
   },
   adapter: node({
     mode: "standalone",
