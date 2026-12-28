@@ -23,9 +23,16 @@ export default defineConfig({
   // No image optimisation is used, so the server needs no sharp at runtime.
   image: { service: passthroughImageService() },
   vite: {
-    plugins: [/** @type {any} */ (tailwindcss())],
-    // Bundle every dependency into dist/server, so the Docker image can ship
-    // without node_modules.
-    ssr: { noExternal: true },
+    plugins: [
+      /** @type {any} */ (tailwindcss()),
+      // Bundle every dependency into dist/server, so the Docker image can ship
+      // without node_modules. Only for the build: the dev server cannot run
+      // bundled CommonJS dependencies ("require is not defined").
+      {
+        name: "bundle-dependencies",
+        apply: "build",
+        config: () => ({ ssr: { noExternal: true } }),
+      },
+    ],
   },
 });

@@ -20,4 +20,18 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+/** Privacy policies of apps, one file per app and language, see README. */
+const privacy = defineCollection({
+  loader: glob({
+    pattern: "*.{de,en}.md",
+    base: "./src/content/privacy",
+    // Keeps the dot in "lodge.de", which the default would drop.
+    generateId: ({ entry }) => entry.replace(/\.md$/, ""),
+  }),
+  schema: z.object({
+    app: z.string().trim().min(1),
+    updated: z.coerce.date(),
+  }),
+});
+
+export const collections = { projects, privacy };

@@ -1,0 +1,161 @@
+---
+import { ClientRouter } from "astro:transitions";
+import SkyHeader from "@/components/SkyHeader.astro";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import type { Lang } from "@/lib/legal";
+import { skyContext } from "@/lib/skyContext";
+
+interface Props {
+  title: string;
+  /** Small line above the title, e.g. the name of the app. */
+  label?: string;
+  lang: Lang;
+  /** Path of the same page in the other language. */
+  otherHref?: string;
+}
+
+/** Legal text with a low sky. Reachable by address, not listed in search engines. */
+const { title, label, lang, otherHref } = Astro.props;
+const sky = skyContext();
+const other: Lang = lang === "de" ? "en" : "de";
+---
+
+<BaseLayout
+  title={`${title} | ${label ?? "Alexander Schmid"}`}
+  description={label ? `${title}, ${label}` : title}
+  {lang}
+  noindex
+  accent={sky.accent}
+  scene={sky.scene}
+  classNames={{ html: "low-sky" }}
+>
+  <ClientRouter slot="head" />
+  <!-- The sky keeps running while the text below it changes. -->
+  <div transition:persist="sky" class="text-page-sky absolute inset-x-0 top-0 h-(--sky-height)"><SkyHeader {...sky} /></div>
+  <div class="relative mx-auto w-full max-w-[640px] animate-enter px-5 pt-[calc(var(--sky-height)+2rem)] pb-16">
+    <header>
+      {label && <p class="mb-1 text-[14px] text-muted">{label}</p>}
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <h1 class="text-[26px] leading-tight font-semibold tracking-[-0.035em] sm:text-[32px]">{title}</h1>
+        {otherHref && (
+          <a href={otherHref} lang={other} hreflang={other} class="text-[14px] text-muted transition-colors duration-200 hover:text-accent">
+            {other === "de" ? "Deutsch" : "English"}
+          </a>
+        )}
+      </div>
+    </header>
+    <div class="text-page mt-8">
+      <slot />
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  // Scrolled down, the sky is out of sight: then it fades in with the new text.
+  document.addEventListener("astro:before-preparation", () => {
+    const sky = document.querySelector<HTMLElement>(".text-page-sky");
+    sky?.toggleAttribute("data-out-of-sight", sky.getBoundingClientRect().bottom <= 0);
+  });
+
+  // The entrance animation is for a fresh page load, not on top of a transition.
+  document.addEventListener("astro:before-swap", (event) => {
+    event.newDocument.querySelectorAll(".animate-enter").forEach((element) => element.classList.remove("animate-enter"));
+  });
+</script>
+
+<style is:global>
+  html.low-sky {
+    --sky-height: 150px;
+  }
+
+  /* Between two text pages (client router): the sky stays as it is, the old
+     text fades out first and only then the new one fades in. */
+  html[data-astro-transition] .text-page-sky:not([data-out-of-sight]) {
+    view-transition-name: sky;
+  }
+  html[data-astro-transition]::view-transition {
+    background: var(--color-void);
+  }
+  html[data-astro-transition]::view-transition-old(root) {
+    animation: text-page-out 0.1s ease-in both;
+  }
+  html[data-astro-transition]::view-transition-new(root) {
+    animation: text-page-in 0.2s 0.1s ease-out both;
+  }
+  html[data-astro-transition]::view-transition-group(sky) {
+    animation: none;
+  }
+  html[data-astro-transition]::view-transition-old(sky) {
+    display: none;
+  }
+  html[data-astro-transition]::view-transition-new(sky) {
+    animation: none;
+  }
+  @keyframes text-page-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes text-page-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .text-page {
+    color: var(--color-subtle);
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-wrap: break-word;
+  }
+  .text-page > * + * {
+    margin-top: 1em;
+  }
+  .text-page h2 {
+    margin-top: 2.5rem;
+    color: var(--color-text);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+  }
+  .text-page h2 + * {
+    margin-top: 0.5rem;
+  }
+  .text-page strong {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+  .text-page a {
+    color: var(--color-text);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-muted) 70%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s;
+  }
+  .text-page a:is(:hover, :focus-visible) {
+    text-decoration-color: var(--color-accent);
+  }
+  .text-page :is(ul, ol) {
+    padding-left: 1.4em;
+    list-style: disc;
+  }
+  .text-page ol {
+    list-style: decimal;
+  }
+  .text-page li + li {
+    margin-top: 0.4em;
+  }
+  .text-page li::marker {
+    color: var(--color-muted);
+  }
+  .text-page code {
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.07);
+    padding: 0.1em 0.35em;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+</style>
