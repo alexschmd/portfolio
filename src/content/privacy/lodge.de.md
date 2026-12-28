@@ -25,7 +25,7 @@ Sicherst du dein iPhone mit iCloud oder einem Computer, können Einstellungen un
 
 ## Was an deinen Jellyfin-Server geht
 
-- Benutzername und Passwort beim Anmelden, danach nur noch der Zugangsschlüssel
+- beim Anmelden Benutzername und Passwort oder bei Quick Connect stattdessen ein einmaliger Code, danach nur noch der Zugangsschlüssel
 - Name und Version der App, „iPhone“ oder „Apple TV“ und eine zufällige Kennung für diese Anmeldung
 - was du abspielst, wo du aufhörst und was du als gesehen oder für deine Liste markierst
 - Suchtexte, wenn du nach Personen suchst

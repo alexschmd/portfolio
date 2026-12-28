@@ -25,7 +25,7 @@ If you back up your iPhone to iCloud or a computer, the backup may include setti
 
 ## What is sent to your Jellyfin server
 
-- your user name and password when you sign in, and only the access token after that
+- when you sign in, your user name and password or, with Quick Connect, a one-time code instead, and only the access token after that
 - the app’s name and version, “iPhone” or “Apple TV”, and a random identifier for this sign-in
 - what you play, where you stop, and what you mark as watched or add to your list
 - search text when you search for people
