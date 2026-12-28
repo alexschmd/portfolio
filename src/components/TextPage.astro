@@ -31,7 +31,7 @@ const other: Lang = lang === "de" ? "en" : "de";
 >
   <ClientRouter slot="head" />
   <!-- The sky keeps running while the text below it changes. -->
-  <div transition:persist="sky"><SkyHeader {...sky} /></div>
+  <div transition:persist="sky" class="text-page-sky absolute inset-x-0 top-0 h-(--sky-height)"><SkyHeader {...sky} /></div>
   <div class="relative mx-auto w-full max-w-[640px] animate-enter px-5 pt-[calc(var(--sky-height)+2rem)] pb-16">
     <header>
       {label && <p class="mb-1 text-[14px] text-muted">{label}</p>}
@@ -50,9 +50,56 @@ const other: Lang = lang === "de" ? "en" : "de";
   </div>
 </BaseLayout>
 
+<script>
+  // Scrolled down, the sky is out of sight: then it fades in with the new text.
+  document.addEventListener("astro:before-preparation", () => {
+    const sky = document.querySelector<HTMLElement>(".text-page-sky");
+    sky?.toggleAttribute("data-out-of-sight", sky.getBoundingClientRect().bottom <= 0);
+  });
+
+  // The entrance animation is for a fresh page load, not on top of a transition.
+  document.addEventListener("astro:before-swap", (event) => {
+    event.newDocument.querySelectorAll(".animate-enter").forEach((element) => element.classList.remove("animate-enter"));
+  });
+</script>
+
 <style is:global>
   html.low-sky {
     --sky-height: 150px;
+  }
+
+  /* Between two text pages (client router): the sky stays as it is, the old
+     text fades out first and only then the new one fades in. */
+  html[data-astro-transition] .text-page-sky:not([data-out-of-sight]) {
+    view-transition-name: sky;
+  }
+  html[data-astro-transition]::view-transition {
+    background: var(--color-void);
+  }
+  html[data-astro-transition]::view-transition-old(root) {
+    animation: text-page-out 0.1s ease-in both;
+  }
+  html[data-astro-transition]::view-transition-new(root) {
+    animation: text-page-in 0.2s 0.1s ease-out both;
+  }
+  html[data-astro-transition]::view-transition-group(sky) {
+    animation: none;
+  }
+  html[data-astro-transition]::view-transition-old(sky) {
+    display: none;
+  }
+  html[data-astro-transition]::view-transition-new(sky) {
+    animation: none;
+  }
+  @keyframes text-page-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes text-page-in {
+    from {
+      opacity: 0;
+    }
   }
 
   .text-page {
