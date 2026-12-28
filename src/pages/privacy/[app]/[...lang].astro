@@ -3,7 +3,7 @@ import { getEntry, render } from "astro:content";
 import TextPage from "@/components/TextPage.astro";
 import type { Lang } from "@/lib/legal";
 
-// Privacy policies: /lodge/privacy in German, /lodge/privacy/en in English.
+// Privacy policies: /privacy/lodge in German, /privacy/lodge/en in English.
 const { app = "", lang: path } = Astro.params;
 const lang: Lang = path === "en" ? "en" : "de";
 const entry = await getEntry("privacy", `${app}.${lang}`);
@@ -19,7 +19,7 @@ const date = entry.data.updated.toLocaleDateString(german ? "de-DE" : "en-US", {
   title={german ? "Datenschutzerklärung" : "Privacy Policy"}
   label={entry.data.app}
   {lang}
-  otherHref={other && `/${app}/privacy${german ? "/en" : ""}`}
+  otherHref={other && `/privacy/${app}${german ? "/en" : ""}`}
 >
   <p class="text-[13px] text-muted">{german ? `Stand: ${date}` : `Last updated ${date}`}</p>
   <Content />
