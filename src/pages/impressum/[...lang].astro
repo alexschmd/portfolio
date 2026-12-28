@@ -1,0 +1,27 @@
+---
+import TextPage from "@/components/TextPage.astro";
+import { legalAddress, legalPath, type Lang } from "@/lib/legal";
+
+// One Impressum for this website and every app. It appears once LEGAL_ADDRESS is set.
+const address = legalAddress();
+const { lang: path } = Astro.params;
+if (!address || (path && path !== "en")) return new Response(null, { status: 404 });
+
+const lang: Lang = path === "en" ? "en" : "de";
+const german = lang === "de";
+const title = german ? "Impressum" : "Legal notice";
+---
+
+<TextPage {title} {lang} otherHref={legalPath(german ? "en" : "de")}>
+  <p>
+    {german
+      ? "Angaben nach § 18 Abs. 1 Medienstaatsvertrag für die Website schmidalex.de und die Apps von Alexander Schmid."
+      : "Information required by section 18(1) of the German Interstate Media Treaty for the website schmidalex.de and the apps by Alexander Schmid."}
+  </p>
+  <p>
+    Alexander Schmid{address.map((line) => <><br />{line}</>)}{!german && <><br />Germany</>}
+  </p>
+  <h2>{german ? "Kontakt" : "Contact"}</h2>
+  <p>{german ? "E-Mail" : "Email"}: <a href="mailto:mail@schmidalex.de">mail@schmidalex.de</a></p>
+  <p>{german ? "Schreib mir auch, wenn du Hilfe mit einer App brauchst." : "You can also write to me if you need help with an app."}</p>
+</TextPage>
