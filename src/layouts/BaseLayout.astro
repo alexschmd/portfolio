@@ -75,6 +75,7 @@ const canonicalUrl = Astro.site
     <title>{title}</title>
     <meta name="theme-color" content="#0a0b0c" />
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")} />}
+    <slot name="head" />
   </head>
   <body
     class={cn(
@@ -111,8 +112,13 @@ const canonicalUrl = Astro.site
     </main>
     <script>
       // Match the tab favicon to the live Essen sky while keeping a stable dusk URL for crawlers.
-      const svgIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"][data-live-icon]');
-      if (svgIcon?.dataset.liveIcon) svgIcon.href = svgIcon.dataset.liveIcon;
+      const matchFavicon = () => {
+        const svgIcon = document.querySelector<HTMLLinkElement>('link[rel="icon"][data-live-icon]');
+        if (svgIcon?.dataset.liveIcon) svgIcon.href = svgIcon.dataset.liveIcon;
+      };
+      matchFavicon();
+      // The client router brings a fresh head with every page.
+      document.addEventListener("astro:after-swap", matchFavicon);
 
       // Scrolls back up without putting a #top into the address bar.
       document.addEventListener("click", (event) => {

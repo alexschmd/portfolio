@@ -260,6 +260,9 @@ const placeholder = `radial-gradient(ellipse 60% 85% at ${Math.round(scene.sun *
       };
     }
 
+    // Keeps the sky running when the client router moves it to the next page.
+    connectedMoveCallback() {}
+
     disconnectedCallback() {
       this.cleanup?.();
     }
