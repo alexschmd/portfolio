@@ -2,7 +2,7 @@ export type Lang = "de" | "en";
 
 /**
  * Postal address for the Impressum, lines separated by "|", for example
- * LEGAL_ADDRESS="Musterstraße 1|45127 Essen". It is set on the server, not in
+ * LEGAL_ADDRESS="<Straße und Hausnummer>|<PLZ und Ort>". It is set on the server, not in
  * the repository. Without it there is no Impressum page and no link to it.
  */
 export function legalAddress(): string[] | undefined {

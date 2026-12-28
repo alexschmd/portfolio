@@ -36,7 +36,7 @@ Neue App: `src/content/privacy/<app>.de.md` und `<app>.en.md` anlegen, mit `app`
 Das Impressum unter `/impressum` und `/impressum/en` gilt für die Website und alle Apps. Die Anschrift steht nicht im Repository, sondern in der Umgebungsvariable `LEGAL_ADDRESS`, Zeilen getrennt mit `|`:
 
 ```sh
-LEGAL_ADDRESS="Musterstraße 1|45127 Essen"
+LEGAL_ADDRESS="<Straße und Hausnummer>|<PLZ und Ort>"
 ```
 
 Solange sie fehlt, gibt es weder die Seite noch einen Link darauf.

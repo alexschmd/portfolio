@@ -1,6 +1,6 @@
 ---
 app: Lodge
-updated: "2026-12-27"
+updated: "2026-12-28"
 ---
 
 Gilt für die App Lodge auf iPhone und Apple TV.
@@ -35,7 +35,11 @@ Ohne HTTPS ist die Verbindung nicht verschlüsselt. Lodge erlaubt das nur im Hei
 
 ## Suche im Heimnetz
 
-Bei der Anmeldung fragt Lodge die Geräte in deinem Netzwerk, ob eines davon ein Jellyfin-Server ist. Das Ergebnis bleibt auf deinem Gerät. Auf dem iPhone fragt dich das System vorher um Erlaubnis.
+Bei der Anmeldung fragt Lodge die Geräte in deinem Netzwerk, ob eines davon ein Jellyfin-Server ist. Auf dem iPhone fragt dich das System vorher um Erlaubnis.
+
+Nennt ein gefundener Server eine eigene Adresse, prüft Lodge, ob er auch dort erreichbar ist. Diese Adresse kann im Internet liegen, zum Beispiel wenn der Server auch unterwegs erreichbar ist.
+
+Bei der Suche und dieser Prüfung erfährt die Gegenstelle schon vor der Anmeldung deine IP-Adresse. Fragt Lodge eine Adresse direkt ab, kommen Name und Version der App, „iPhone“ oder „Apple TV“ und eine zufällige Kennung dazu. Benutzername und Passwort sind nicht dabei. Der Entwickler erfährt nichts davon.
 
 ## Was Apple verarbeitet
 
