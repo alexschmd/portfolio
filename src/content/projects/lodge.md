@@ -2,7 +2,7 @@
 title: "Lodge"
 summary: "Filme vom eigenen Server auf iPhone und Apple TV"
 details: "Ein Player für Jellyfin, komplett in SwiftUI gebaut. Was ich auf dem Apple TV anfange, läuft auf dem iPhone an derselben Stelle weiter. Für unterwegs lassen sich Filme und Serien herunterladen."
-date: "2026-12-30"
+date: "2027-01-02"
 tags: ["Swift"]
 liveUrl: "https://apps.apple.com/de/app/lodge/id6852927841"
 draft: false
