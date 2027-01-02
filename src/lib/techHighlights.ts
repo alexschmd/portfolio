@@ -1,6 +1,7 @@
 // Most interesting first. Everyday tools like TypeScript or Tailwind sit at the end,
 // so a project shows what actually makes it special.
 const ranking = [
+  "swift",
   "onnx runtime web",
   "webassembly",
   "mcp",
@@ -33,7 +34,7 @@ const ranking = [
 // backend, then the special parts, then styling. The same tech always lands in
 // the same column, so the rows read like a table.
 const layers = [
-  ["tanstack start", "next.js", "astro", "tanstack router", "react", "node.js", "javascript", "html"],
+  ["swift", "tanstack start", "next.js", "astro", "tanstack router", "react", "node.js", "javascript", "html"],
   ["tanstack query", "better auth", "drizzle orm", "postgresql", "mcp", "zod", "bun", "turborepo"],
   ["onnx runtime web", "webassembly", "three.js", "motion"],
   ["shadcn/ui", "shadcn", "tailwind css", "css", "vite", "typescript"],
